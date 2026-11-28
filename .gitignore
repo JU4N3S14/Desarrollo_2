@@ -1,0 +1,30 @@
+# Dependencias
+node_modules/
+
+
+# Build
+dist/
+build/
+.angular/
+
+
+# Variables de entorno (NUNCA subir)
+.env
+.env.*
+!.env.example
+
+
+# Logs
+*.log
+npm-debug.log*
+
+
+# Cobertura
+coverage/
+
+
+# IDE / SO 
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
