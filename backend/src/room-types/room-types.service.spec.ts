@@ -1,6 +1,7 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { QueryFailedError } from 'typeorm';
 import { RoomType } from './room-type.entity';
 import { RoomTypesService } from './room-types.service';
 
@@ -72,5 +73,19 @@ describe('RoomTypesService', () => {
     repo.findOneBy.mockResolvedValue(suite);
     await service.remove(1);
     expect(repo.remove).toHaveBeenCalledWith(suite);
+  });
+
+  it('responde 409 si el tipo tiene habitaciones asociadas', async () => {
+    repo.findOneBy.mockResolvedValue(suite);
+    repo.remove.mockRejectedValueOnce(
+      new QueryFailedError('DELETE', [], { code: '23503' } as unknown as Error),
+    );
+    await expect(service.remove(1)).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('propaga otros errores de la base de datos', async () => {
+    repo.findOneBy.mockResolvedValue(suite);
+    repo.remove.mockRejectedValueOnce(new Error('conexión perdida'));
+    await expect(service.remove(1)).rejects.toThrow('conexión perdida');
   });
 });
