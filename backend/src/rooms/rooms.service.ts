@@ -5,7 +5,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { FindOptionsWhere, QueryFailedError, Repository } from 'typeorm';
 import { RoomType } from '../room-types/room-type.entity';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { QueryRoomsDto } from './dto/query-rooms.dto';
@@ -31,10 +31,11 @@ export class RoomsService {
   }
 
   findAll(query: QueryRoomsDto = {}) {
-    return this.repo.find({
-      where: { status: query.status, roomTypeId: query.roomTypeId },
-      order: { number: 'ASC' },
-    });
+    // TypeORM 1.x rechaza valores undefined en el where: solo se agregan los filtros enviados.
+    const where: FindOptionsWhere<Room> = {};
+    if (query.status) where.status = query.status;
+    if (query.roomTypeId) where.roomTypeId = query.roomTypeId;
+    return this.repo.find({ where, order: { number: 'ASC' } });
   }
 
   async findOne(id: number) {

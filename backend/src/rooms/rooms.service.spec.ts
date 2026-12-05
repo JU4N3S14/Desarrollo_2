@@ -94,7 +94,7 @@ describe('RoomsService', () => {
     repo.find.mockResolvedValue([]);
     await service.findAll();
     expect(repo.find).toHaveBeenCalledWith({
-      where: { status: undefined, roomTypeId: undefined },
+      where: {},
       order: { number: 'ASC' },
     });
   });

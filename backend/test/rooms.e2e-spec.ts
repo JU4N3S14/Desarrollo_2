@@ -53,6 +53,17 @@ describe('Inventario de habitaciones (e2e)', () => {
     expect(res.body.status).toBe('available');
   });
 
+  it('lista habitaciones sin filtros y con un solo filtro', async () => {
+    const all = await request(app.getHttpServer()).get('/rooms').expect(200);
+    expect(all.body).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: roomId })]),
+    );
+    await request(app.getHttpServer())
+      .get('/rooms')
+      .query({ status: 'available' })
+      .expect(200);
+  });
+
   it('rechaza un número de habitación repetido con 409', () =>
     request(app.getHttpServer())
       .post('/rooms')
