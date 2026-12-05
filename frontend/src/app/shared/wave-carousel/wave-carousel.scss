@@ -1,0 +1,174 @@
+// Adaptado de "Wave Carousel" de VeloxThemes.
+:host {
+  display: block;
+}
+
+.wave {
+  // Ajustes: el motor lee falloff, smallest, gap y snap al montar.
+  --wave-card-max: 520px;
+  --wave-falloff: 0.76;
+  --wave-smallest: 0.55;
+  --wave-gap: 2.8;
+  --wave-snap: 500;
+  --wave-bg: var(--background);
+  --wave-ink: var(--primary-dark);
+  --wave-tick: #c9d4db;
+
+  container-type: inline-size; // las tarjetas se dimensionan según el componente
+  position: relative;
+  overflow: clip;
+  padding: 1.5rem 0 0.5rem;
+  background: var(--wave-bg);
+  color: var(--wave-ink);
+}
+
+.wave__stage {
+  --card: min(var(--wave-card-max), 46cqw);
+  position: relative;
+  height: calc(var(--card) * 0.75 + 24px);
+  touch-action: pan-y; // el scroll vertical sigue funcionando en móviles
+  user-select: none;
+  cursor: grab;
+}
+
+.wave[data-dragging] :is(.wave__stage, .wave__card) {
+  cursor: grabbing;
+}
+
+.wave__track {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Posición, escala, opacidad y orden los pone el motor.
+.wave__slide {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--card) / 2);
+  width: var(--card);
+  aspect-ratio: 4 / 3;
+  transform-origin: 50% 100%; // todas comparten la misma base
+}
+
+// Antes de montar se ocultan para no ver las tarjetas apiladas.
+.wave:not([data-ready]) .wave__slide {
+  opacity: 0;
+}
+
+.wave__card {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #111;
+  box-shadow: 0 18px 50px -18px rgb(0 0 0 / 45%);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--wave-ink);
+    outline-offset: 4px;
+  }
+}
+
+.wave__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .wave__card[aria-current='true']:hover .wave__image {
+    transform: scale(1.04);
+  }
+}
+
+// Las sombras se desvanecen junto con las tarjetas en los bordes.
+.wave__fade {
+  position: absolute;
+  inset-block: 0;
+  width: 16%;
+  z-index: 200;
+  pointer-events: none;
+
+  &--start {
+    left: 0;
+    background: linear-gradient(to right, var(--wave-bg) 10%, transparent);
+  }
+
+  &--end {
+    right: 0;
+    background: linear-gradient(to left, var(--wave-bg) 10%, transparent);
+  }
+}
+
+// Regla: marcas de 2px cada 8px; solo cambia su altura.
+.wave__indicator {
+  position: relative;
+  width: var(--ruler, 338px);
+  max-width: 100%;
+  height: 72px;
+  margin: 2rem auto 0;
+}
+
+.wave__ruler {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  height: 33px;
+}
+
+.wave__tick {
+  flex: none;
+  width: 2px;
+  height: 33px;
+  background: var(--wave-tick);
+  transform-origin: 50% 100%;
+  transform: scaleY(0.27);
+
+  &--mark {
+    background: color-mix(
+      in srgb,
+      var(--wave-ink) calc(var(--active, 0) * 100%),
+      color-mix(in srgb, var(--wave-tick) 85%, var(--wave-ink))
+    );
+  }
+}
+
+// Centrado bajo la cresta de la ola (--x) sin salirse de la regla.
+.wave__label {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(clamp(0px, calc(var(--x, 169px) - 50%), calc(var(--ruler, 338px) - 100%)));
+}
+
+.wave__bracket {
+  opacity: 0.5;
+  font-size: 1.3rem;
+  font-weight: 300;
+}
+
+@container (max-width: 640px) {
+  .wave__stage {
+    --card: 72cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave__image {
+    transition: none;
+  }
+}

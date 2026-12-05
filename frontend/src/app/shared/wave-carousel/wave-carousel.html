@@ -1,0 +1,34 @@
+<div #root class="wave" role="region" aria-roledescription="carrusel" [attr.aria-label]="label()">
+  <div class="wave__stage">
+    <ul class="wave__track">
+      @for (slide of slides(); track $index; let i = $index) {
+        <li class="wave__slide">
+          <button
+            class="wave__card"
+            type="button"
+            [attr.aria-current]="i === active() ? 'true' : null"
+          >
+            <img class="wave__image" [src]="slide.image" alt="" draggable="false" />
+            <span class="sr-only">{{ slide.title }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="wave__indicator" [style.--ruler.px]="rulerWidth()">
+    <div class="wave__ruler" aria-hidden="true">
+      @for (mark of ticks(); track $index) {
+        <span class="wave__tick" [class.wave__tick--mark]="mark"></span>
+      }
+    </div>
+    <p class="wave__label" aria-live="polite">
+      <span class="wave__bracket" aria-hidden="true">[</span>
+      <span>{{ slides()[active()]?.title }}</span>
+      <span class="wave__bracket" aria-hidden="true">]</span>
+    </p>
+  </div>
+
+  <span class="wave__fade wave__fade--start" aria-hidden="true"></span>
+  <span class="wave__fade wave__fade--end" aria-hidden="true"></span>
+</div>
