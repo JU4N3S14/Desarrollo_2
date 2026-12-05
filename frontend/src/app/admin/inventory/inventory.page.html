@@ -1,0 +1,178 @@
+<h1>Inventario</h1>
+
+@if (message(); as msg) {
+  <p
+    class="alert"
+    [class.error]="msg.kind === 'error'"
+    [class.ok]="msg.kind === 'ok'"
+    role="status"
+  >
+    {{ msg.text }}
+  </p>
+}
+
+<section class="card">
+  <h2>Tipos de habitación</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Capacidad</th>
+        <th>Tarifa / noche</th>
+        <th>Amenidades</th>
+        <th><span class="sr-only">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (type of roomTypes(); track type.id) {
+        <tr>
+          <td>{{ type.name }}</td>
+          <td>{{ type.capacity }}</td>
+          <td>{{ type.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+          <td class="muted">{{ type.amenities.join(', ') }}</td>
+          <td class="row-actions">
+            <button type="button" class="btn" (click)="editType(type)">Editar</button>
+            <button type="button" class="btn danger" (click)="deleteType(type)">Eliminar</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="muted">No hay tipos registrados.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <form class="form-grid" [formGroup]="typeForm" (ngSubmit)="saveType()">
+    <h3>{{ editingTypeId() ? 'Editar tipo' : 'Nuevo tipo' }}</h3>
+    <label>
+      Nombre
+      <input formControlName="name" />
+    </label>
+    <label>
+      Capacidad
+      <input type="number" formControlName="capacity" min="1" />
+    </label>
+    <label>
+      Tarifa por noche (COP)
+      <input type="number" formControlName="pricePerNight" min="1" step="1000" />
+    </label>
+    <label class="wide">
+      Amenidades (separadas por coma)
+      <input formControlName="amenities" placeholder="Wi-Fi, TV, Minibar" />
+    </label>
+    <label class="wide">
+      Imágenes (URLs separadas por coma)
+      <input formControlName="images" placeholder="/images/rooms/doble.svg" />
+    </label>
+    <div class="actions">
+      <button type="submit" class="btn primary">
+        {{ editingTypeId() ? 'Guardar cambios' : 'Crear tipo' }}
+      </button>
+      @if (editingTypeId()) {
+        <button type="button" class="btn" (click)="cancelType()">Cancelar</button>
+      }
+    </div>
+    @if (typeForm.touched && typeForm.invalid) {
+      <p class="field-error">Revisa los campos: nombre, capacidad y tarifa son obligatorios.</p>
+    }
+  </form>
+</section>
+
+<section class="card">
+  <div class="section-head">
+    <h2>Habitaciones</h2>
+    <label class="inline">
+      Estado
+      <select #filter (change)="setStatusFilter(filter.value)">
+        <option value="">Todos</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Número</th>
+        <th>Piso</th>
+        <th>Tipo</th>
+        <th>Estado operativo</th>
+        <th><span class="sr-only">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (room of filteredRooms(); track room.id) {
+        <tr>
+          <td>{{ room.number }}</td>
+          <td>{{ room.floor }}</td>
+          <td>{{ room.roomType.name }}</td>
+          <td>
+            <select
+              #status
+              class="status"
+              [attr.data-status]="room.status"
+              [value]="room.status"
+              [attr.aria-label]="'Estado de la habitación ' + room.number"
+              (change)="changeStatus(room, status.value)"
+            >
+              @for (s of statuses; track s) {
+                <option [value]="s" [selected]="s === room.status">{{ statusLabels[s] }}</option>
+              }
+            </select>
+          </td>
+          <td class="row-actions">
+            <button type="button" class="btn" (click)="editRoom(room)">Editar</button>
+            <button type="button" class="btn danger" (click)="deleteRoom(room)">Eliminar</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="muted">No hay habitaciones con ese filtro.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <form class="form-grid" [formGroup]="roomForm" (ngSubmit)="saveRoom()">
+    <h3>{{ editingRoomId() ? 'Editar habitación' : 'Nueva habitación' }}</h3>
+    <label>
+      Número
+      <input formControlName="number" />
+    </label>
+    <label>
+      Piso
+      <input type="number" formControlName="floor" min="0" />
+    </label>
+    <label>
+      Tipo
+      <select formControlName="roomTypeId">
+        <option [ngValue]="null" disabled>Selecciona…</option>
+        @for (type of roomTypes(); track type.id) {
+          <option [ngValue]="type.id">{{ type.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Estado
+      <select formControlName="status">
+        @for (s of statuses; track s) {
+          <option [ngValue]="s">{{ statusLabels[s] }}</option>
+        }
+      </select>
+    </label>
+    <div class="actions">
+      <button type="submit" class="btn primary">
+        {{ editingRoomId() ? 'Guardar cambios' : 'Crear habitación' }}
+      </button>
+      @if (editingRoomId()) {
+        <button type="button" class="btn" (click)="cancelRoom()">Cancelar</button>
+      }
+    </div>
+    @if (roomForm.touched && roomForm.invalid) {
+      <p class="field-error">Revisa los campos: número, piso y tipo son obligatorios.</p>
+    }
+  </form>
+</section>
