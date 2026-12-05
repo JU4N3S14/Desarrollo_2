@@ -1,9 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Habitación Sencilla">
-  <rect width="640" height="360" fill="#3d7ea6"/>
-  <rect x="0" y="250" width="640" height="110" fill="#000" opacity=".12"/>
-  <rect x="430" y="50" width="150" height="110" rx="6" fill="#bfe3f2" stroke="#fff" stroke-width="8"/>
-  <path d="M430 120 Q480 95 520 115 T580 110 V160 H430Z" fill="#2a8fb3" opacity=".7"/>
-  <rect x="120" y="200" width="160" height="70" rx="10" fill="#fff"/><rect x="120" y="170" width="160" height="36" rx="10" fill="#f1d7a8"/><rect x="130" y="178" width="65" height="20" rx="8" fill="#fff"/>
-  <text x="40" y="70" font-family="system-ui, sans-serif" font-size="40" font-weight="700" fill="#fff">Sencilla</text>
-  <text x="40" y="105" font-family="system-ui, sans-serif" font-size="20" fill="#fff" opacity=".85">Hotel Bahía</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Habitación Sencilla del Hotel Bahía">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ece2"/><stop offset="1" stop-color="#e6dccd"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ee"/><stop offset="1" stop-color="#d9f2fb"/></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b8fb5"/><stop offset="1" stop-color="#0e6e8c"/></linearGradient>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9c7ad"/><stop offset=".5" stop-color="#eadcc6"/><stop offset="1" stop-color="#d9c7ad"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a77f"/><stop offset="1" stop-color="#a9845d"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#wall)"/>
+  <rect y="480" width="800" height="120" fill="url(#floor)"/>
+  <rect y="476" width="800" height="8" fill="#000" opacity=".08"/>
+  <g>
+    <rect x="470" y="90" width="230" height="230" rx="6" fill="url(#sky)"/>
+    <rect x="470" y="230" width="230" height="90" fill="url(#sea)"/>
+    <circle cx="635.6" cy="150" r="26" fill="#ffe7a8" opacity=".9"/>
+    <path d="M470 232 q57.5 -10 115.0 0 t115.0 0" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>
+    <rect x="470" y="90" width="230" height="230" rx="6" fill="none" stroke="#fff" stroke-width="10"/>
+    <line x1="585.0" y1="90" x2="585.0" y2="320" stroke="#fff" stroke-width="6"/>
+    <rect x="446" y="76" width="30" height="270" rx="4" fill="url(#curtain)"/>
+    <rect x="694" y="76" width="30" height="270" rx="4" fill="url(#curtain)"/>
+  </g><g>
+    <rect x="170" y="330" width="220" height="70" rx="10" fill="#5b4636"/>
+    <rect x="178" y="388" width="204" height="96" rx="12" fill="#fbfaf7"/>
+    <rect x="178" y="430" width="204" height="70" rx="12" fill="#3d7ea6"/>
+    <rect x="192" y="398" width="80.0" height="30" rx="12" fill="#fff" stroke="#e6e1d8"/>
+    <rect x="288.0" y="398" width="80.0" height="30" rx="12" fill="#fff" stroke="#e6e1d8"/>
+    <rect x="178" y="500" width="204" height="14" rx="4" fill="#4a3a2d"/>
+  </g><g>
+    <rect x="410" y="440" width="64" height="70" rx="6" fill="#6d5644"/>
+    <rect x="438" y="400" width="8" height="40" fill="#b9a48c"/>
+    <path d="M420 400 h44 l-8 -34 h-28z" fill="#f5e6c8"/>
+    <ellipse cx="442" cy="400" rx="60" ry="16" fill="#ffe7a8" opacity=".25"/>
+  </g>
 </svg>
