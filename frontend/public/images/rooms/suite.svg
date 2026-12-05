@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Habitación Suite">
+  <rect width="640" height="360" fill="#0b3c55"/>
+  <rect x="0" y="250" width="640" height="110" fill="#000" opacity=".12"/>
+  <rect x="430" y="50" width="150" height="110" rx="6" fill="#bfe3f2" stroke="#fff" stroke-width="8"/>
+  <path d="M430 120 Q480 95 520 115 T580 110 V160 H430Z" fill="#2a8fb3" opacity=".7"/>
+  <rect x="100" y="200" width="300" height="70" rx="10" fill="#fff"/><rect x="100" y="170" width="300" height="36" rx="10" fill="#f1d7a8"/><rect x="110" y="178" width="135" height="20" rx="8" fill="#fff"/><circle cx="520" cy="240" r="40" fill="#7fd0e8" opacity=".8"/>
+  <text x="40" y="70" font-family="system-ui, sans-serif" font-size="40" font-weight="700" fill="#fff">Suite</text>
+  <text x="40" y="105" font-family="system-ui, sans-serif" font-size="20" fill="#fff" opacity=".85">Hotel Bahía</text>
+</svg>
