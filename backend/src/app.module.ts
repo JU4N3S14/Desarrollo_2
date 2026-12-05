@@ -5,6 +5,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { RoomTypesModule } from './room-types/room-types.module';
 import { RoomsModule } from './rooms/rooms.module';
+import { CatalogModule } from './catalog/catalog.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { RoomsModule } from './rooms/rooms.module';
     }),
     RoomTypesModule,
     RoomsModule,
+    CatalogModule,
   ],
   controllers: [AppController],
   providers: [AppService],
