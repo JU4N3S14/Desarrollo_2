@@ -1,16 +1,17 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { apiErrorMessage } from '../core/api-error';
 import { CatalogService } from '../core/catalog.service';
 import { addDays, toIsoDate } from '../core/dates';
 import { InventoryService } from '../core/inventory.service';
 import { CatalogFilters, CatalogItem, RoomType } from '../core/models';
+import { WaveCarousel } from '../shared/wave-carousel/wave-carousel';
 
 /** Catálogo público de tipos de habitación con filtros (RF-01). */
 @Component({
   selector: 'app-catalog-page',
-  imports: [ReactiveFormsModule, CurrencyPipe],
+  imports: [ReactiveFormsModule, CurrencyPipe, WaveCarousel],
   templateUrl: './catalog.page.html',
   styleUrl: './catalog.page.scss',
 })
@@ -23,6 +24,13 @@ export class CatalogPage {
   protected readonly items = signal<CatalogItem[]>([]);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  /** Tipos con imagen, para el carrusel de portada. */
+  protected readonly featured = computed(() =>
+    this.roomTypes()
+      .filter((type) => type.images.length > 0)
+      .map((type) => ({ id: type.id, title: type.name, image: type.images[0] })),
+  );
 
   protected readonly form = new FormGroup({
     checkIn: new FormControl('', { nonNullable: true }),
@@ -60,6 +68,14 @@ export class CatalogPage {
         this.loading.set(false);
       },
     });
+  }
+
+  /** Clic en la tarjeta centrada del carrusel: filtra el catálogo por ese tipo. */
+  protected pickFeatured(index: number): void {
+    const type = this.featured()[index];
+    if (!type) return;
+    this.form.controls.roomTypeId.setValue(type.id);
+    this.search();
   }
 
   protected clear(): void {

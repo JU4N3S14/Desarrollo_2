@@ -1,6 +1,14 @@
 <section class="hero">
   <h1>Habitaciones</h1>
-  <p>Elige tus fechas y encuentra la habitación ideal en Hotel Bahía.</p>
+  <p class="muted">Elige tus fechas y encuentra la habitación ideal en Hotel Bahía.</p>
+  @if (featured().length > 1) {
+    <app-wave-carousel
+      [slides]="featured()"
+      label="Tipos de habitación"
+      (picked)="pickFeatured($event)"
+    />
+    <p class="hint muted">Arrastra o usa las flechas · clic en la tarjeta central para filtrar</p>
+  }
 </section>
 
 <form class="card filters" [formGroup]="form" (ngSubmit)="search()">

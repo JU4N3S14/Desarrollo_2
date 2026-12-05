@@ -91,4 +91,22 @@ describe('CatalogPage', () => {
     const { el } = await render();
     expect(el.textContent).toContain('No hay habitaciones que cumplan los filtros');
   });
+
+  it('el carrusel de portada filtra por el tipo de la tarjeta central', async () => {
+    const sencilla = { ...doble, id: 1, name: 'Sencilla', images: ['/images/rooms/sencilla.svg'] };
+    inventory.listRoomTypes.mockReturnValue(of([sencilla, doble]));
+    const { fixture, el } = await render();
+
+    const cards = el.querySelectorAll<HTMLButtonElement>('.wave__card');
+    expect(cards).toHaveLength(2);
+    cards[0].click(); // con 2 tarjetas, la centrada es la primera
+    await fixture.whenStable();
+
+    expect(catalog.search).toHaveBeenLastCalledWith({ roomTypeId: 1 });
+  });
+
+  it('no muestra el carrusel con menos de dos tipos con imagen', async () => {
+    const { el } = await render();
+    expect(el.querySelector('app-wave-carousel')).toBeNull();
+  });
 });
