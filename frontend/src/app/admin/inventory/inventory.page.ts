@@ -27,6 +27,7 @@ export function splitList(value: string): string[] {
   imports: [ReactiveFormsModule, CurrencyPipe],
   templateUrl: './inventory.page.html',
   styleUrl: './inventory.page.scss',
+  host: { class: 'container' },
 })
 export class InventoryPage {
   private readonly api = inject(InventoryService);
@@ -50,6 +51,10 @@ export class InventoryPage {
     name: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(2), Validators.maxLength(80)],
+    }),
+    description: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(300)],
     }),
     capacity: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
     pricePerNight: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
@@ -88,6 +93,7 @@ export class InventoryPage {
     this.editingTypeId.set(type.id);
     this.typeForm.setValue({
       name: type.name,
+      description: type.description ?? '',
       capacity: type.capacity,
       pricePerNight: type.pricePerNight,
       amenities: type.amenities.join(', '),
@@ -108,6 +114,7 @@ export class InventoryPage {
     const v = this.typeForm.getRawValue();
     const input: RoomTypeInput = {
       name: v.name.trim(),
+      description: v.description.trim() || null,
       capacity: Number(v.capacity),
       pricePerNight: Number(v.pricePerNight),
       amenities: splitList(v.amenities),
