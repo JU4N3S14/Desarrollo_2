@@ -1,0 +1,62 @@
+section {
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.row-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+  align-items: end;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+
+  h3,
+  .wide,
+  .field-error {
+    grid-column: 1 / -1;
+  }
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.status[data-status='available'] {
+  color: var(--success);
+}
+
+.status[data-status='occupied'] {
+  color: var(--primary);
+}
+
+.status[data-status='cleaning'] {
+  color: var(--warning);
+}
+
+.status[data-status='maintenance'] {
+  color: var(--danger);
+}

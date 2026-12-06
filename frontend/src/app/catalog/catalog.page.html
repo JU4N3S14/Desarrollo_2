@@ -1,0 +1,87 @@
+<section class="hero">
+  <h1>Habitaciones</h1>
+  <p>Elige tus fechas y encuentra la habitación ideal en Hotel Bahía.</p>
+</section>
+
+<form class="card filters" [formGroup]="form" (ngSubmit)="search()">
+  <label>
+    Llegada
+    <input type="date" formControlName="checkIn" [min]="today" />
+  </label>
+  <label>
+    Salida
+    <input type="date" formControlName="checkOut" [min]="minCheckOut()" />
+  </label>
+  <label>
+    Huéspedes
+    <input type="number" formControlName="guests" min="1" placeholder="Cualquiera" />
+  </label>
+  <label>
+    Tipo
+    <select formControlName="roomTypeId">
+      <option [ngValue]="null">Todos</option>
+      @for (type of roomTypes(); track type.id) {
+        <option [ngValue]="type.id">{{ type.name }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Precio mín.
+    <input type="number" formControlName="minPrice" min="0" step="10000" />
+  </label>
+  <label>
+    Precio máx.
+    <input type="number" formControlName="maxPrice" min="0" step="10000" />
+  </label>
+  <div class="actions">
+    <button type="submit" class="btn primary" [disabled]="loading()">Buscar</button>
+    <button type="button" class="btn" (click)="clear()">Limpiar</button>
+  </div>
+</form>
+
+@if (error(); as message) {
+  <p class="alert error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Buscando habitaciones…</p>
+} @else {
+  <ul class="grid" aria-label="Resultados del catálogo">
+    @for (item of items(); track item.id) {
+      <li class="card room">
+        <img
+          [src]="item.images[0] || '/images/rooms/doble.svg'"
+          [alt]="'Habitación ' + item.name"
+          loading="lazy"
+        />
+        <div class="body">
+          <h2>{{ item.name }}</h2>
+          <p class="muted">
+            Hasta {{ item.capacity }} {{ item.capacity === 1 ? 'huésped' : 'huéspedes' }}
+          </p>
+          <ul class="tags">
+            @for (amenity of item.amenities; track amenity) {
+              <li>{{ amenity }}</li>
+            }
+          </ul>
+          <p class="price">
+            {{ item.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+            <span class="muted">/ noche</span>
+          </p>
+          @if (total(item); as total) {
+            <p>
+              Total {{ item.nights }} {{ item.nights === 1 ? 'noche' : 'noches' }}:
+              <strong>{{ total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
+            </p>
+          }
+          <p class="availability" [class.none]="item.availableRooms === 0">
+            {{ item.availableRooms }}
+            {{ item.availableRooms === 1 ? 'habitación disponible' : 'habitaciones disponibles' }}
+          </p>
+        </div>
+      </li>
+    } @empty {
+      <li class="muted">No hay habitaciones que cumplan los filtros.</li>
+    }
+  </ul>
+}

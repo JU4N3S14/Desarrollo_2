@@ -1,0 +1,58 @@
+/** Tipos compartidos con la API del backend. */
+
+export enum RoomStatus {
+  Available = 'available',
+  Occupied = 'occupied',
+  Cleaning = 'cleaning',
+  Maintenance = 'maintenance',
+}
+
+export const ROOM_STATUS_LABELS: Record<RoomStatus, string> = {
+  [RoomStatus.Available]: 'Disponible',
+  [RoomStatus.Occupied]: 'Ocupada',
+  [RoomStatus.Cleaning]: 'En limpieza',
+  [RoomStatus.Maintenance]: 'En mantenimiento',
+};
+
+export const ROOM_STATUSES = Object.values(RoomStatus);
+
+export interface RoomType {
+  id: number;
+  name: string;
+  capacity: number;
+  pricePerNight: number;
+  amenities: string[];
+  images: string[];
+}
+
+export type RoomTypeInput = Omit<RoomType, 'id'>;
+
+export interface Room {
+  id: number;
+  number: string;
+  floor: number;
+  status: RoomStatus;
+  roomTypeId: number;
+  roomType: RoomType;
+}
+
+export interface RoomInput {
+  number: string;
+  floor: number;
+  roomTypeId: number;
+  status?: RoomStatus;
+}
+
+export interface CatalogItem extends RoomType {
+  availableRooms: number;
+  nights: number | null;
+}
+
+export interface CatalogFilters {
+  checkIn?: string;
+  checkOut?: string;
+  guests?: number;
+  roomTypeId?: number;
+  minPrice?: number;
+  maxPrice?: number;
+}
