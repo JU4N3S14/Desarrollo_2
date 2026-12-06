@@ -11,8 +11,8 @@
   --wave-gap: 2.8;
   --wave-snap: 500;
   --wave-bg: var(--background);
-  --wave-ink: var(--primary-dark);
-  --wave-tick: #c9d4db;
+  --wave-ink: var(--primary);
+  --wave-tick: var(--accent);
 
   container-type: inline-size; // las tarjetas se dimensionan según el componente
   position: relative;

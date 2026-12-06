@@ -4,7 +4,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.875rem max(1.25rem, calc((100% - 72rem) / 2));
-  background: var(--primary-dark);
+  background: var(--primary);
   color: #fff;
 
   a {
@@ -28,10 +28,13 @@ nav {
     padding-bottom: 0.125rem;
     border-bottom: 2px solid transparent;
 
-    &:hover,
+    &:hover {
+      opacity: 1;
+    }
+
     &.active {
       opacity: 1;
-      border-bottom-color: currentColor;
+      border-bottom-color: var(--accent);
     }
   }
 }

@@ -2,6 +2,17 @@
   margin-bottom: 1.5rem;
   text-align: center;
 
+  // Detalle decorativo en arena bajo el título.
+  h1::after {
+    content: '';
+    display: block;
+    width: 3rem;
+    height: 3px;
+    margin: 0.6rem auto 0;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
   h1 {
     margin: 0 0 0.25rem;
     font-size: 2.25rem;
