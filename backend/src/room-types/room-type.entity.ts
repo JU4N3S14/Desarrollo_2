@@ -8,6 +8,10 @@ export class RoomType {
   @Column({ length: 80, unique: true })
   name: string;
 
+  /** Texto corto para el catálogo; opcional. */
+  @Column({ type: 'text', nullable: true })
+  description: string | null;
+
   @Column({ type: 'int' })
   capacity: number;
 

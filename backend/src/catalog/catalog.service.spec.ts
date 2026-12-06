@@ -17,6 +17,7 @@ const TODAY = '2026-12-05';
 const type = (id: number, capacity: number, price: number): RoomType => ({
   id,
   name: `Tipo ${id}`,
+  description: null,
   capacity,
   pricePerNight: price,
   amenities: [],

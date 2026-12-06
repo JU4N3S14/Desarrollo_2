@@ -6,6 +6,7 @@ import {
   IsPositive,
   IsString,
   Length,
+  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -13,6 +14,11 @@ export class CreateRoomTypeDto {
   @IsString()
   @Length(2, 80)
   name: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  description?: string | null;
 
   @IsInt()
   @Min(1)
