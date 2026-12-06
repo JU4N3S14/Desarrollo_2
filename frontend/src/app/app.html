@@ -1,13 +1,28 @@
-<header class="topbar">
-  <a routerLink="/" class="brand">Hotel Bahía</a>
+<header class="topbar" [class.overlay]="overlay()">
+  <a routerLink="/" class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M2 16c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M7 10a5 5 0 0 1 10 0"
+      />
+    </svg>
+    Hotel Bahía
+  </a>
   <nav aria-label="Principal">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Habitaciones
     </a>
     <a routerLink="/admin/inventario" routerLinkActive="active">Inventario</a>
+    <a routerLink="/" fragment="buscar" class="cta">Reservar</a>
   </nav>
 </header>
 
-<main class="container">
+<main>
   <router-outlet />
 </main>
+
+<footer class="footer">
+  <div class="container">
+    <span class="brand-name">Hotel Bahía</span>
+    <span>© {{ year }} · Proyecto académico, Universidad del Valle</span>
+  </div>
+</footer>
