@@ -92,20 +92,25 @@ describe('CatalogPage', () => {
     expect(el.textContent).toContain('No hay habitaciones que cumplan los filtros');
   });
 
-  it('el carrusel de portada filtra por el tipo de la tarjeta central', async () => {
-    const sencilla = { ...doble, id: 1, name: 'Sencilla', images: ['/images/rooms/sencilla.svg'] };
-    inventory.listRoomTypes.mockReturnValue(of([sencilla, doble]));
+  it('el carrusel muestra todas las fotos y filtra por el tipo de la tarjeta central', async () => {
+    const suite = {
+      ...doble,
+      id: 3,
+      name: 'Suite',
+      images: ['/images/rooms/suite-1.webp', '/images/rooms/suite-2.webp'],
+    };
+    inventory.listRoomTypes.mockReturnValue(of([doble, suite]));
     const { fixture, el } = await render();
 
     const cards = el.querySelectorAll<HTMLButtonElement>('.wave__card');
-    expect(cards).toHaveLength(2);
-    cards[0].click(); // con 2 tarjetas, la centrada es la primera
+    expect(cards).toHaveLength(3); // 1 foto de la Doble + 2 de la Suite
+    cards[1].click(); // con 3 tarjetas, la centrada es la del medio (primera foto de la Suite)
     await fixture.whenStable();
 
-    expect(catalog.search).toHaveBeenLastCalledWith({ roomTypeId: 1 });
+    expect(catalog.search).toHaveBeenLastCalledWith({ roomTypeId: 3 });
   });
 
-  it('no muestra el carrusel con menos de dos tipos con imagen', async () => {
+  it('no muestra el carrusel con menos de dos fotos', async () => {
     const { el } = await render();
     expect(el.querySelector('app-wave-carousel')).toBeNull();
   });

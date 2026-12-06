@@ -25,11 +25,11 @@ export class CatalogPage {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  /** Tipos con imagen, para el carrusel de portada. */
+  /** Todas las fotos de todos los tipos, para el carrusel de portada. */
   protected readonly featured = computed(() =>
-    this.roomTypes()
-      .filter((type) => type.images.length > 0)
-      .map((type) => ({ id: type.id, title: type.name, image: type.images[0] })),
+    this.roomTypes().flatMap((type) =>
+      type.images.map((image) => ({ id: type.id, title: type.name, image })),
+    ),
   );
 
   protected readonly form = new FormGroup({
