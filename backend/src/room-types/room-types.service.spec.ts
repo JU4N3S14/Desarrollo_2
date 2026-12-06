@@ -20,6 +20,7 @@ describe('RoomTypesService', () => {
   const suite: RoomType = {
     id: 1,
     name: 'Suite',
+    description: null,
     capacity: 4,
     pricePerNight: 350000,
     amenities: ['wifi'],

@@ -19,6 +19,7 @@ export const ROOM_STATUSES = Object.values(RoomStatus);
 export interface RoomType {
   id: number;
   name: string;
+  description: string | null;
   capacity: number;
   pricePerNight: number;
   amenities: string[];
