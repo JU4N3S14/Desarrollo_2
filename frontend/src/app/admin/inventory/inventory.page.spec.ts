@@ -8,6 +8,7 @@ import { InventoryPage, splitList } from './inventory.page';
 const suite: RoomType = {
   id: 3,
   name: 'Suite',
+  description: null,
   capacity: 4,
   pricePerNight: 450000,
   amenities: ['Jacuzzi', 'Minibar'],
@@ -100,6 +101,7 @@ describe('InventoryPage', () => {
 
     expect(api.createRoomType).toHaveBeenCalledWith({
       name: 'Familiar',
+      description: null,
       capacity: 5,
       pricePerNight: 500000,
       amenities: ['Wi-Fi', 'Cocina'],

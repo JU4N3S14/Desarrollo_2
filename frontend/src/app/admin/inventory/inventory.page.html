@@ -58,12 +58,16 @@
       <input type="number" formControlName="pricePerNight" min="1" step="1000" />
     </label>
     <label class="wide">
+      Descripción (opcional, máx. 300 caracteres)
+      <textarea formControlName="description" rows="2"></textarea>
+    </label>
+    <label class="wide">
       Amenidades (separadas por coma)
       <input formControlName="amenities" placeholder="Wi-Fi, TV, Minibar" />
     </label>
     <label class="wide">
       Imágenes (URLs separadas por coma)
-      <input formControlName="images" placeholder="/images/rooms/doble.svg" />
+      <input formControlName="images" placeholder="/images/rooms/doble-1.webp" />
     </label>
     <div class="actions">
       <button type="submit" class="btn primary">

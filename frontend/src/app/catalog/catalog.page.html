@@ -1,87 +1,158 @@
+<!-- 1. Portada -->
 <section class="hero">
-  <h1>Habitaciones</h1>
-  <p>Elige tus fechas y encuentra la habitación ideal en Hotel Bahía.</p>
+  <img class="hero__bg" src="/images/hero.webp" alt="" fetchpriority="high" />
+  <div class="hero__content">
+    <p class="hero__kicker">Hotel Bahía · Frente al mar Caribe</p>
+    <h1>Tu refugio frente al mar</h1>
+    <p class="hero__lead">
+      Despierta con la brisa del Caribe. Habitaciones luminosas con vista a la bahía, atardeceres
+      desde tu ventana y todo lo necesario para descansar de verdad.
+    </p>
+
+    <form id="buscar" class="search" [formGroup]="form" (ngSubmit)="searchFromHero()">
+      <label>
+        <span>Llegada</span>
+        <input type="date" formControlName="checkIn" [min]="today" />
+      </label>
+      <label>
+        <span>Salida</span>
+        <input type="date" formControlName="checkOut" [min]="minCheckOut()" />
+      </label>
+      <label>
+        <span>Huéspedes</span>
+        <input type="number" formControlName="guests" min="1" placeholder="2" />
+      </label>
+      <button type="submit" class="search__btn" [disabled]="loading()">Buscar</button>
+    </form>
+  </div>
 </section>
 
-<form class="card filters" [formGroup]="form" (ngSubmit)="search()">
-  <label>
-    Llegada
-    <input type="date" formControlName="checkIn" [min]="today" />
-  </label>
-  <label>
-    Salida
-    <input type="date" formControlName="checkOut" [min]="minCheckOut()" />
-  </label>
-  <label>
-    Huéspedes
-    <input type="number" formControlName="guests" min="1" placeholder="Cualquiera" />
-  </label>
-  <label>
-    Tipo
-    <select formControlName="roomTypeId">
-      <option [ngValue]="null">Todos</option>
-      @for (type of roomTypes(); track type.id) {
-        <option [ngValue]="type.id">{{ type.name }}</option>
-      }
-    </select>
-  </label>
-  <label>
-    Precio mín.
-    <input type="number" formControlName="minPrice" min="0" step="10000" />
-  </label>
-  <label>
-    Precio máx.
-    <input type="number" formControlName="maxPrice" min="0" step="10000" />
-  </label>
-  <div class="actions">
-    <button type="submit" class="btn primary" [disabled]="loading()">Buscar</button>
-    <button type="button" class="btn" (click)="clear()">Limpiar</button>
+<!-- 2. La bahía de fotos -->
+@if (featured().length > 1) {
+  <section class="gallery">
+    <header class="section-title">
+      <h2>Recorre nuestras habitaciones</h2>
+      <p>Arrastra o usa las flechas · clic en la foto central para ver ese tipo</p>
+    </header>
+    <app-wave-carousel
+      [slides]="featured()"
+      label="Fotos de las habitaciones"
+      (picked)="pickFeatured($event)"
+    />
+  </section>
+}
+
+<!-- 3. Habitaciones -->
+<section id="habitaciones" class="rooms container">
+  <header class="section-title">
+    <h2>Habitaciones y suites</h2>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filtros del catálogo">
+    <label>
+      Tipo
+      <select [formControl]="form.controls.roomTypeId" (change)="search()">
+        <option [ngValue]="null">Todos</option>
+        @for (type of roomTypes(); track type.id) {
+          <option [ngValue]="type.id">{{ type.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Precio mín.
+      <input
+        type="number"
+        [formControl]="form.controls.minPrice"
+        min="0"
+        step="10000"
+        (change)="search()"
+      />
+    </label>
+    <label>
+      Precio máx.
+      <input
+        type="number"
+        [formControl]="form.controls.maxPrice"
+        min="0"
+        step="10000"
+        (change)="search()"
+      />
+    </label>
+    <button type="button" class="btn clear" (click)="clear()">Limpiar filtros</button>
   </div>
-</form>
 
-@if (error(); as message) {
-  <p class="alert error" role="alert">{{ message }}</p>
-}
+  @if (error(); as message) {
+    <p class="alert error" role="alert">{{ message }}</p>
+  }
 
-@if (loading()) {
-  <p class="muted">Buscando habitaciones…</p>
-} @else {
-  <ul class="grid" aria-label="Resultados del catálogo">
-    @for (item of items(); track item.id) {
-      <li class="card room">
-        <img
-          [src]="item.images[0] || '/images/rooms/doble.svg'"
-          [alt]="'Habitación ' + item.name"
-          loading="lazy"
-        />
-        <div class="body">
-          <h2>{{ item.name }}</h2>
-          <p class="muted">
-            Hasta {{ item.capacity }} {{ item.capacity === 1 ? 'huésped' : 'huéspedes' }}
-          </p>
-          <ul class="tags">
-            @for (amenity of item.amenities; track amenity) {
-              <li>{{ amenity }}</li>
+  @if (loading()) {
+    <p class="muted">Buscando habitaciones…</p>
+  } @else {
+    <ul class="grid" aria-label="Resultados del catálogo">
+      @for (item of items(); track item.id) {
+        <li class="room">
+          <div class="room__media">
+            <img
+              [src]="item.images[0] || '/images/rooms/doble.svg'"
+              [alt]="'Habitación ' + item.name"
+              loading="lazy"
+            />
+            @if (badges().get(item.id); as badge) {
+              <span class="badge" [attr.data-tone]="badge.tone">{{ badge.text }}</span>
             }
-          </ul>
-          <p class="price">
-            {{ item.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
-            <span class="muted">/ noche</span>
-          </p>
-          @if (total(item); as total) {
-            <p>
-              Total {{ item.nights }} {{ item.nights === 1 ? 'noche' : 'noches' }}:
-              <strong>{{ total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
+          </div>
+
+          <div class="room__body">
+            <h3>{{ item.name }}</h3>
+            @if (item.description) {
+              <p class="room__desc">{{ item.description }}</p>
+            }
+            <p class="room__meta">
+              Hasta {{ item.capacity }} {{ item.capacity === 1 ? 'huésped' : 'huéspedes' }} ·
+              <span class="availability" [class.none]="item.availableRooms === 0">
+                @if (item.availableRooms === 0) {
+                  Sin disponibilidad
+                } @else {
+                  {{ item.availableRooms }}
+                  {{ item.availableRooms === 1 ? 'disponible' : 'disponibles' }}
+                }
+              </span>
             </p>
-          }
-          <p class="availability" [class.none]="item.availableRooms === 0">
-            {{ item.availableRooms }}
-            {{ item.availableRooms === 1 ? 'habitación disponible' : 'habitaciones disponibles' }}
-          </p>
-        </div>
-      </li>
-    } @empty {
-      <li class="muted">No hay habitaciones que cumplan los filtros.</li>
-    }
-  </ul>
-}
+            <ul class="amenities">
+              @for (amenity of item.amenities; track amenity) {
+                <li><app-amenity-icon [name]="amenity" />{{ amenity }}</li>
+              }
+            </ul>
+
+            <div class="room__foot">
+              <p class="price">
+                <span class="price__from">Desde</span>
+                <strong>{{
+                  item.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0'
+                }}</strong>
+                <span class="price__unit">/noche</span>
+              </p>
+              @if (item.nights) {
+                <a class="btn-pill" routerLink="/reservar" [queryParams]="reserveParams(item)">
+                  Reservar
+                </a>
+              } @else {
+                <button type="button" class="btn-pill" (click)="chooseDates()">
+                  Elegir fechas
+                </button>
+              }
+            </div>
+            @if (total(item); as total) {
+              <p class="room__total">
+                Total {{ item.nights }} {{ item.nights === 1 ? 'noche' : 'noches' }}:
+                <strong>{{ total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
+              </p>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="muted">No hay habitaciones que cumplan los filtros.</li>
+      }
+    </ul>
+  }
+</section>

@@ -1,17 +1,30 @@
 /* Estilos globales de Hotel Bahía. */
 :root {
-  --primary: #0e6e8c;
-  --primary-dark: #0b3c55;
-  --success: #1d7a46;
+  /* Paleta "Costa Elegante". */
+  --ocean: #123b4a; /* Azul océano: navegación, botones principales, enlaces activos */
+  --sand: #d9b98f; /* Arena: detalles decorativos, etiquetas, acentos */
+  --ivory: #f7f5f0; /* Marfil: fondo general */
+  --sage: #456b69; /* Verde salvia: disponibilidad, estados positivos, secundarios */
+  --graphite: #263238; /* Grafito: títulos y textos */
+
+  /* Roles (los componentes usan estos, no la paleta directamente). */
+  --primary: var(--ocean);
+  --primary-dark: #0b2833; /* hover de botones principales */
+  --accent: var(--sand);
+  --accent-soft: #f1e6d6; /* fondo de etiquetas */
+  --accent-strong: #6b5434; /* texto sobre arena (contraste 5.7:1) */
+  --success: var(--sage);
+  --success-soft: #e3ecea;
   --warning: #a86400;
   --danger: #b3261e;
-  --text: #1c2730;
-  --muted: #5b6b77;
-  --border: #d9e1e7;
+  --text: var(--graphite);
+  --muted: #5d6b70; /* texto secundario (contraste 5:1 sobre marfil) */
+  --border: #e5dfd3;
   --surface: #ffffff;
-  --surface-muted: #eef3f6;
-  --background: #f6f8fa;
+  --surface-muted: #efebe3;
+  --background: var(--ivory);
   --radius: 0.75rem;
+  --font-display: 'Playfair Display', Georgia, serif;
 
   font-family:
     system-ui,
@@ -42,6 +55,42 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1.25rem;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Título de sección centrado con adorno: ·—· */
+.section-title {
+  margin: 0 0 2rem;
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+  }
+
+  p {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+  }
+
+  &::after {
+    content: '';
+    display: block;
+    width: 4.5rem;
+    height: 8px;
+    margin: 0.85rem auto 0;
+    background:
+      radial-gradient(circle, var(--accent) 3px, transparent 3.5px) left / 8px 8px no-repeat,
+      radial-gradient(circle, var(--accent) 3px, transparent 3.5px) right / 8px 8px no-repeat,
+      linear-gradient(var(--accent), var(--accent)) center / 70% 2px no-repeat;
+  }
 }
 
 .muted {
@@ -127,7 +176,7 @@ select {
   }
 
   &.ok {
-    background: #e7f5ec;
+    background: var(--success-soft);
     color: var(--success);
   }
 }
@@ -150,8 +199,8 @@ select {
     font-size: 0.75rem;
     padding: 0.2rem 0.55rem;
     border-radius: 999px;
-    background: var(--surface-muted);
-    color: var(--muted);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
   }
 }
 

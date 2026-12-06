@@ -16,6 +16,6 @@ describe('App', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.brand')?.textContent).toContain('Hotel Bahía');
     const links = [...el.querySelectorAll('nav a')].map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Habitaciones', 'Inventario']);
+    expect(links).toEqual(['Habitaciones', 'Inventario', 'Reservar']);
   });
 });

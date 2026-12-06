@@ -31,7 +31,14 @@ describe('servicios de la API', () => {
 
   it('InventoryService usa los endpoints de tipos', () => {
     const svc = TestBed.inject(InventoryService);
-    const input = { name: 'Suite', capacity: 4, pricePerNight: 1, amenities: [], images: [] };
+    const input = {
+      name: 'Suite',
+      description: null,
+      capacity: 4,
+      pricePerNight: 1,
+      amenities: [],
+      images: [],
+    };
     svc.listRoomTypes().subscribe();
     svc.createRoomType(input).subscribe();
     svc.updateRoomType(3, { capacity: 5 }).subscribe();

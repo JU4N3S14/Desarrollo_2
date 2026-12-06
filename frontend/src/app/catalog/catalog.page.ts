@@ -1,16 +1,27 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../core/api-error';
 import { CatalogService } from '../core/catalog.service';
 import { addDays, toIsoDate } from '../core/dates';
 import { InventoryService } from '../core/inventory.service';
 import { CatalogFilters, CatalogItem, RoomType } from '../core/models';
+import { AmenityIcon } from '../shared/amenity-icon/amenity-icon';
+import { WaveCarousel } from '../shared/wave-carousel/wave-carousel';
 
-/** Catálogo público de tipos de habitación con filtros (RF-01). */
+export interface Badge {
+  text: string;
+  tone: 'sand' | 'ocean';
+}
+
+/**
+ * Portada pública (RF-01): presentación del hotel con buscador, carrusel de
+ * fotos y catálogo de tipos de habitación con filtros.
+ */
 @Component({
   selector: 'app-catalog-page',
-  imports: [ReactiveFormsModule, CurrencyPipe],
+  imports: [ReactiveFormsModule, CurrencyPipe, RouterLink, WaveCarousel, AmenityIcon],
   templateUrl: './catalog.page.html',
   styleUrl: './catalog.page.scss',
 })
@@ -23,6 +34,24 @@ export class CatalogPage {
   protected readonly items = signal<CatalogItem[]>([]);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  /** Todas las fotos de todos los tipos, para el carrusel. */
+  protected readonly featured = computed(() =>
+    this.roomTypes().flatMap((type) =>
+      type.images.map((image) => ({ id: type.id, title: type.name, image })),
+    ),
+  );
+
+  /** Insignias a partir de datos reales: el tipo más económico y el más caro. */
+  protected readonly badges = computed(() => {
+    const badges = new Map<number, Badge>();
+    const types = this.roomTypes();
+    if (types.length < 2) return badges;
+    const byPrice = [...types].sort((a, b) => a.pricePerNight - b.pricePerNight);
+    badges.set(byPrice[0].id, { text: 'Mejor precio', tone: 'sand' });
+    badges.set(byPrice[byPrice.length - 1].id, { text: 'Lujo', tone: 'ocean' });
+    return badges;
+  });
 
   protected readonly form = new FormGroup({
     checkIn: new FormControl('', { nonNullable: true }),
@@ -62,6 +91,29 @@ export class CatalogPage {
     });
   }
 
+  /** Buscador de la portada: busca y baja hasta los resultados. */
+  protected searchFromHero(): void {
+    this.search();
+    scrollToId('habitaciones');
+  }
+
+  /** Clic en la foto centrada del carrusel: muestra solo ese tipo. */
+  protected pickFeatured(index: number): void {
+    const type = this.featured()[index];
+    if (!type) return;
+    this.form.controls.roomTypeId.setValue(type.id);
+    this.search();
+    scrollToId('habitaciones');
+  }
+
+  /** "Elegir fechas": sube al buscador y enfoca la fecha de llegada. */
+  protected chooseDates(): void {
+    scrollToId('buscar');
+    document.querySelector<HTMLInputElement>('#buscar [formcontrolname="checkIn"]')?.focus({
+      preventScroll: true,
+    });
+  }
+
   protected clear(): void {
     this.form.reset();
     this.search();
@@ -69,6 +121,12 @@ export class CatalogPage {
 
   protected total(item: CatalogItem): number | null {
     return item.nights ? item.nights * item.pricePerNight : null;
+  }
+
+  /** Parámetros para la pantalla de reserva (módulo de Reservas). */
+  protected reserveParams(item: CatalogItem) {
+    const v = this.form.getRawValue();
+    return { roomTypeId: item.id, checkIn: v.checkIn, checkOut: v.checkOut, guests: v.guests };
   }
 
   private filters(): CatalogFilters {
@@ -82,4 +140,8 @@ export class CatalogPage {
     if (v.maxPrice !== null) filters.maxPrice = v.maxPrice;
     return filters;
   }
+}
+
+function scrollToId(id: string): void {
+  document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
 }
