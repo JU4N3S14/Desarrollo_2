@@ -15,7 +15,7 @@
 
 ## Integración continua (CI)
 
-`.github/workflows/ci.yml` corre en cada PR hacia `main` y en cada push a `main`,
+`.github/workflows/ci.yml` corre en cada PR (sin importar a qué rama apunte) y en cada push a `main`,
 con trabajos en paralelo:
 
 | Trabajo | Qué revisa |

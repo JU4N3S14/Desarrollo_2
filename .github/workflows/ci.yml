@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # En todos los PRs (también los que apuntan a otra rama, como los PRs apilados)
+  # y en cada push a main.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
