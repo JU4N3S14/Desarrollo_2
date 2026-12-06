@@ -31,6 +31,8 @@
               }
             ],
             "styles": [
+              "@fontsource/playfair-display/latin-700.css",
+              "@fontsource/playfair-display/latin-600.css",
               "src/styles.scss"
             ]
           },
