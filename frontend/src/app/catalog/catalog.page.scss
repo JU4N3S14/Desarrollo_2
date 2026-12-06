@@ -1,84 +1,315 @@
+// ---- 1. Portada ----
 .hero {
-  margin-bottom: 1.5rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: max(560px, 88vh);
+  padding: 7rem 1.25rem 4rem;
+  overflow: hidden;
+  color: #fff;
   text-align: center;
 
-  // Detalle decorativo en arena bajo el título.
-  h1::after {
+  &::after {
     content: '';
-    display: block;
-    width: 3rem;
-    height: 3px;
-    margin: 0.6rem auto 0;
-    border-radius: 2px;
-    background: var(--accent);
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(18 59 74 / 55%), rgb(10 30 38 / 70%));
+  }
+}
+
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+}
+
+.hero__kicker {
+  margin: 0 0 1rem;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  line-height: 1.08;
+}
+
+.hero__lead {
+  max-width: 34rem;
+  margin: 1.25rem auto 2.25rem;
+  color: rgb(255 255 255 / 85%);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+// Buscador en forma de píldora
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 20px 50px -20px rgb(0 0 0 / 60%);
+  color: var(--text);
+  text-align: left;
+
+  label {
+    flex: 1;
+    gap: 0;
+    padding: 0.3rem 1rem;
+    border-right: 1px solid var(--border);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  h1 {
-    margin: 0 0 0.25rem;
-    font-size: 2.25rem;
+  input {
+    width: 100%;
+    padding: 0.2rem 0;
+    border: 0;
+    background: transparent;
+    font-size: 0.95rem;
   }
+}
 
-  .hint {
-    margin: 0;
-    font-size: 0.8125rem;
+.search__btn {
+  flex: none;
+  padding: 0.85rem 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--primary-dark);
   }
+}
+
+// ---- 2. Galería ----
+.gallery {
+  padding: 4.5rem 0 1rem;
+}
+
+// ---- 3. Habitaciones ----
+.rooms {
+  padding-top: 3.5rem;
+  scroll-margin-top: 4rem;
 }
 
 .filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 1rem;
-  align-items: end;
-  margin-bottom: 1.5rem;
-}
-
-.actions {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+
+  label {
+    min-width: 10rem;
+  }
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1.75rem;
   padding: 0;
   list-style: none;
 }
 
 .room {
-  padding: 0;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 12px 32px -18px rgb(18 59 74 / 35%);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 
-  img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    background: var(--surface-muted);
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 40px -20px rgb(18 59 74 / 45%);
   }
 
-  .body {
-    padding: 1rem 1.25rem 1.25rem;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 1.25rem;
+  &:hover img {
+    transform: scale(1.05);
   }
 }
 
-.price {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin: 0.75rem 0 0.25rem;
+.room__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface-muted);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: var(--primary);
+
+  &[data-tone='ocean'] {
+    background: var(--primary);
+    color: #fff;
+  }
+}
+
+.room__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.4rem 1.5rem 1.5rem;
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.45rem;
+  }
+}
+
+.room__desc {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.925rem;
+  line-height: 1.55;
+}
+
+.room__meta {
+  margin: 0 0 0.9rem;
+  font-size: 0.875rem;
 }
 
 .availability {
-  margin: 0.5rem 0 0;
   color: var(--success);
-  font-weight: 500;
+  font-weight: 600;
 
   &.none {
     color: var(--danger);
+  }
+}
+
+.amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  app-amenity-icon {
+    color: var(--accent-strong);
+  }
+}
+
+.room__foot {
+  display: flex;
+  flex-wrap: wrap; // si no cabe, el botón baja a su propia línea
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+
+.price {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  line-height: 1.2;
+
+  // "Desde" encima del precio, para que quepa junto al botón.
+  .price__from {
+    display: block;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  strong {
+    margin-right: 0.2rem;
+    color: var(--accent-strong);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+  }
+}
+
+.btn-pill {
+  margin-left: auto;
+  padding: 0.65rem 1.05rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--primary-dark);
+  }
+}
+
+.room__total {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 640px) {
+  .search {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 1.25rem;
+
+    label {
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
   }
 }
