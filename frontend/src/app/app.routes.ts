@@ -12,5 +12,12 @@ export const routes: Routes = [
     title: 'Inventario · Hotel Bahía',
     loadComponent: () => import('./admin/inventory/inventory.page').then((m) => m.InventoryPage),
   },
+  {
+    // TODO(Seguridad): proteger con el guard de rol Recepcionista/Administrador cuando exista.
+    path: 'admin/disponibilidad',
+    title: 'Disponibilidad · Hotel Bahía',
+    loadComponent: () =>
+      import('./admin/availability/availability.page').then((m) => m.AvailabilityPage),
+  },
   { path: '**', redirectTo: '' },
 ];

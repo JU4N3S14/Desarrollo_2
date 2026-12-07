@@ -10,3 +10,14 @@ export function addDays(isoDate: string, days: number): string {
   const [y, m, d] = isoDate.split('-').map(Number);
   return toIsoDate(new Date(y, m - 1, d + days));
 }
+
+/** Mes local (YYYY-MM) de una fecha. */
+export function toIsoMonth(date: Date): string {
+  return toIsoDate(date).slice(0, 7);
+}
+
+/** Suma (o resta) meses a un mes YYYY-MM. */
+export function shiftMonth(month: string, delta: number): string {
+  const [y, m] = month.split('-').map(Number);
+  return toIsoMonth(new Date(y, m - 1 + delta, 1));
+}

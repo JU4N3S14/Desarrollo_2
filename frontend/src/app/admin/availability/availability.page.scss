@@ -1,0 +1,137 @@
+:host {
+  display: block;
+}
+
+section {
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.summary {
+  font-weight: 600;
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.month-title {
+  min-width: 10rem;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.legend {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 0.2rem;
+  border: 1px solid var(--border);
+
+  &.free {
+    background: var(--success-soft);
+  }
+
+  &.busy {
+    background: var(--primary);
+  }
+
+  &.off {
+    background: repeating-linear-gradient(
+      45deg,
+      var(--surface-muted),
+      var(--surface-muted) 3px,
+      var(--border) 3px,
+      var(--border) 6px
+    );
+  }
+}
+
+.calendar-scroll {
+  overflow-x: auto;
+}
+
+.calendar {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.8125rem;
+
+  .room-col {
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+    text-align: left;
+    white-space: nowrap;
+    padding-right: 0.75rem;
+    z-index: 1;
+  }
+
+  .day-col,
+  .total {
+    min-width: 1.75rem;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .cell {
+    height: 1.75rem;
+    border-radius: 0.2rem;
+    background: var(--success-soft);
+
+    &.busy {
+      background: var(--primary);
+    }
+
+    &.off {
+      background: repeating-linear-gradient(
+        45deg,
+        var(--surface-muted),
+        var(--surface-muted) 3px,
+        var(--border) 3px,
+        var(--border) 6px
+      );
+    }
+  }
+
+  .muted {
+    margin-left: 0.4rem;
+    font-weight: 400;
+  }
+}

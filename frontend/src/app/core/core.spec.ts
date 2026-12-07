@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { addDays, shiftMonth, toIsoDate, toIsoMonth } from './dates';
 import { apiErrorMessage } from './api-error';
-import { addDays, toIsoDate } from './dates';
+
 
 describe('apiErrorMessage', () => {
   it('une los mensajes de validación de NestJS', () => {
@@ -38,5 +39,14 @@ describe('fechas', () => {
   it('addDays cruza meses y años', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2026-02-28', 2)).toBe('2026-03-02');
+  });
+  it('toIsoMonth devuelve el mes local', () => {
+    expect(toIsoMonth(new Date(2026, 11, 31))).toBe('2026-12');
+  });
+
+  it('shiftMonth cruza años en ambos sentidos', () => {
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+    expect(shiftMonth('2026-01', -1)).toBe('2025-12');
+    expect(shiftMonth('2026-05', 0)).toBe('2026-05');
   });
 });
