@@ -7,6 +7,7 @@ import { AppService } from './app.service';
 import { RoomTypesModule } from './room-types/room-types.module';
 import { RoomsModule } from './rooms/rooms.module';
 import { CatalogModule } from './catalog/catalog.module';
+import { ReservationsModule } from './reservations/reservations.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { CatalogModule } from './catalog/catalog.module';
     }),
     RoomTypesModule,
     RoomsModule,
+    ReservationsModule,
     CatalogModule,
     AvailabilityModule,
   ],
