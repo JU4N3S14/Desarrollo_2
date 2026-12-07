@@ -80,8 +80,12 @@ describe('ReservationsService - create', () => {
 
     mockReservationRepository = {
       createQueryBuilder: jest.fn().mockReturnValue(mockQueryBuilder),
-      create: jest.fn((value) => value),
-      save: jest.fn(async (value) => ({
+
+      create: jest.fn(
+        (value: Partial<Reservation>) => value,
+      ),
+
+      save: jest.fn((value: Partial<Reservation>) => ({
         id: 1,
         ...value,
       })),
@@ -89,6 +93,7 @@ describe('ReservationsService - create', () => {
 
     mockManager = {
       query: jest.fn().mockResolvedValue([]),
+
       getRepository: jest.fn((entity) => {
         if (entity === Room) {
           return mockRoomRepository;
@@ -104,7 +109,7 @@ describe('ReservationsService - create', () => {
 
     mockDataSource = {
       transaction: jest.fn(
-        async (callback: (manager: typeof mockManager) => unknown) =>
+        (callback: (manager: typeof mockManager) => unknown) =>
           callback(mockManager),
       ),
     };

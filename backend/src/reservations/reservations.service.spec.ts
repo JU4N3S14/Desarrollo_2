@@ -63,7 +63,7 @@ describe('ReservationsService - cancel', () => {
 
     mockDataSource = {
       transaction: jest.fn(
-        async (callback: (manager: typeof mockManager) => unknown) =>
+        (callback: (manager: typeof mockManager) => unknown) =>
           callback(mockManager),
       ),
     };
@@ -83,7 +83,9 @@ describe('ReservationsService - cancel', () => {
     );
 
     mockRepository.findOne.mockResolvedValue(reservation);
-    mockRepository.save.mockImplementation(async (value) => value);
+    mockRepository.save.mockImplementation(
+      (value: Reservation): Reservation => value,
+    );
 
     const result = await service.cancel(1);
 
@@ -99,7 +101,9 @@ describe('ReservationsService - cancel', () => {
     );
 
     mockRepository.findOne.mockResolvedValue(reservation);
-    mockRepository.save.mockImplementation(async (value) => value);
+    mockRepository.save.mockImplementation(
+      (value: Reservation): Reservation => value,
+    );
 
     const result = await service.cancel(1);
 
@@ -168,7 +172,9 @@ describe('ReservationsService - cancel', () => {
     );
 
     mockRepository.findOne.mockResolvedValue(reservation);
-    mockRepository.save.mockImplementation(async (value) => value);
+    mockRepository.save.mockImplementation(
+      (value: Reservation): Reservation => value,
+    );
 
     const result = await service.cancel(1);
 
