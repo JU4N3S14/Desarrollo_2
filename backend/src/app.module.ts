@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { AvailabilityModule } from './availability/availability.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -29,6 +30,7 @@ import { CatalogModule } from './catalog/catalog.module';
     RoomTypesModule,
     RoomsModule,
     CatalogModule,
+    AvailabilityModule,
   ],
   controllers: [AppController],
   providers: [AppService],

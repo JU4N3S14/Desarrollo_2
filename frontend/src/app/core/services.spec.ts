@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { AvailabilityService } from './availability.service';
 import { environment } from '../../environments/environment';
 import { CatalogService } from './catalog.service';
 import { InventoryService } from './inventory.service';
@@ -70,5 +71,41 @@ describe('servicios de la API', () => {
     const status = http.expectOne({ method: 'PATCH', url: `${api}/rooms/7/status` });
     expect(status.request.body).toEqual({ status: 'maintenance' });
     http.expectOne({ method: 'DELETE', url: `${api}/rooms/7` }).flush(null);
+  });
+  it('AvailabilityService consulta habitaciones libres con sus filtros', () => {
+    TestBed.inject(AvailabilityService)
+      .findFree({ checkIn: '2026-12-20', checkOut: '2026-12-22', guests: 2, roomTypeId: 3 })
+      .subscribe();
+    const req = http.expectOne((r) => r.url === `${api}/availability`);
+    expect(req.request.params.keys().sort()).toEqual([
+      'checkIn',
+      'checkOut',
+      'guests',
+      'roomTypeId',
+    ]);
+    req.flush({});
+  });
+
+  it('AvailabilityService omite los filtros opcionales vacíos', () => {
+    TestBed.inject(AvailabilityService)
+      .findFree({ checkIn: '2026-12-20', checkOut: '2026-12-22' })
+      .subscribe();
+    const req = http.expectOne((r) => r.url === `${api}/availability`);
+    expect(req.request.params.keys().sort()).toEqual(['checkIn', 'checkOut']);
+    req.flush({});
+  });
+
+  it('AvailabilityService pide el calendario con y sin mes', () => {
+    const svc = TestBed.inject(AvailabilityService);
+    svc.calendar('2026-12').subscribe();
+    svc.calendar().subscribe();
+    const withMonth = http.expectOne(
+      (r) => r.url === `${api}/availability/calendar` && r.params.has('month'),
+    );
+    expect(withMonth.request.params.get('month')).toBe('2026-12');
+    withMonth.flush({});
+    http
+      .expectOne((r) => r.url === `${api}/availability/calendar` && !r.params.has('month'))
+      .flush({});
   });
 });

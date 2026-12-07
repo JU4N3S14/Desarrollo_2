@@ -1,0 +1,141 @@
+<h1>Disponibilidad</h1>
+
+<section class="card">
+  <h2>Habitaciones libres por fechas</h2>
+  <form class="form-grid" [formGroup]="form" (ngSubmit)="searchFree()">
+    <label>
+      Llegada
+      <input type="date" formControlName="checkIn" [min]="today" />
+    </label>
+    <label>
+      Salida
+      <input type="date" formControlName="checkOut" [min]="minCheckOut()" />
+    </label>
+    <label>
+      Huéspedes
+      <input type="number" formControlName="guests" min="1" />
+    </label>
+    <button type="submit" class="btn primary" [disabled]="freeLoading()">Consultar</button>
+  </form>
+
+  @if (freeError(); as message) {
+  <p class="alert error" role="alert">{{ message }}</p>
+  }
+
+  @if (freeLoading()) {
+  <p class="muted">Consultando…</p>
+  } @else if (free(); as result) {
+  <p class="summary" role="status">
+    {{ result.rooms.length }}
+    {{ result.rooms.length === 1 ? 'habitación libre' : 'habitaciones libres' }}
+    del {{ result.checkIn }} al {{ result.checkOut }} ({{ result.nights }}
+    {{ result.nights === 1 ? 'noche' : 'noches' }}).
+  </p>
+  @if (result.rooms.length > 0) {
+  <table>
+    <thead>
+    <tr>
+      <th>Habitación</th>
+      <th>Piso</th>
+      <th>Tipo</th>
+      <th>Capacidad</th>
+      <th>Estado</th>
+      <th>Tarifa / noche</th>
+    </tr>
+    </thead>
+    <tbody>
+    @for (room of result.rooms; track room.id) {
+    <tr>
+      <td>{{ room.number }}</td>
+      <td>{{ room.floor }}</td>
+      <td>{{ room.roomType.name }}</td>
+      <td>{{ room.roomType.capacity }}</td>
+      <td>{{ statusLabels[room.status] }}</td>
+      <td>
+        {{ room.roomType.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+      </td>
+    </tr>
+    }
+    </tbody>
+  </table>
+  }
+  }
+</section>
+
+<section class="card">
+  <header class="section-head">
+    <h2>Calendario de ocupación</h2>
+    <div class="month-nav" role="group" aria-label="Cambiar de mes">
+      <button type="button" class="btn" (click)="shift(-1)" aria-label="Mes anterior">‹</button>
+      <strong class="month-title">{{ monthTitle() }}</strong>
+      <button type="button" class="btn" (click)="shift(1)" aria-label="Mes siguiente">›</button>
+      <button type="button" class="btn" (click)="goToToday()">Hoy</button>
+    </div>
+  </header>
+
+  <ul class="legend" aria-label="Leyenda">
+    <li><span class="swatch free"></span>Libre</li>
+    <li><span class="swatch busy"></span>Reservada</li>
+    <li><span class="swatch off"></span>En mantenimiento</li>
+  </ul>
+
+  @if (calendarError(); as message) {
+  <p class="alert error" role="alert">{{ message }}</p>
+  }
+
+  @if (calendarLoading()) {
+  <p class="muted">Cargando calendario…</p>
+  } @else if (calendar(); as cal) {
+  <div class="calendar-scroll">
+    <table class="calendar">
+      <caption class="sr-only">
+        Ocupación de habitaciones en
+        {{
+        monthTitle()
+        }}
+      </caption>
+      <thead>
+      <tr>
+        <th scope="col" class="room-col">Habitación</th>
+        @for (day of cal.days; track day) {
+        <th scope="col" class="day-col" [attr.title]="day">{{ dayNumber(day) }}</th>
+        }
+      </tr>
+      </thead>
+      <tbody>
+      @for (room of cal.rooms; track room.id) {
+      <tr>
+        <th scope="row" class="room-col">
+          {{ room.number }}
+          <span class="muted">{{ room.roomTypeName }}</span>
+        </th>
+        @for (day of cal.days; track day) {
+        <td
+          class="cell"
+          [class.busy]="isBusy(room, day)"
+          [class.off]="room.status === Maintenance && !isBusy(room, day)"
+        >
+          <span class="sr-only">{{ isBusy(room, day) ? 'Reservada' : 'Libre' }}</span>
+        </td>
+        }
+      </tr>
+      } @empty {
+      <tr>
+        <td [attr.colspan]="cal.days.length + 1" class="muted">No hay habitaciones.</td>
+      </tr>
+      }
+      </tbody>
+      <tfoot>
+      <tr>
+        <th scope="row" class="room-col">Ocupadas</th>
+        @for (item of cal.summary; track item.date) {
+        <td class="total" [attr.title]="item.occupied + ' de ' + item.total">
+          {{ item.occupied }}
+        </td>
+        }
+      </tr>
+      </tfoot>
+    </table>
+  </div>
+  }
+</section>

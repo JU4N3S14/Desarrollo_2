@@ -57,3 +57,49 @@ export interface CatalogFilters {
   minPrice?: number;
   maxPrice?: number;
 }
+
+/** Disponibilidad (RF-02). */
+export interface FreeRoom {
+  id: number;
+  number: string;
+  floor: number;
+  status: RoomStatus;
+  roomType: Pick<RoomType, 'id' | 'name' | 'capacity' | 'pricePerNight'>;
+}
+
+export interface FreeRoomsResult {
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  rooms: FreeRoom[];
+}
+
+export interface AvailabilityFilters {
+  checkIn: string;
+  checkOut: string;
+  guests?: number;
+  roomTypeId?: number;
+}
+
+export interface CalendarRoom {
+  id: number;
+  number: string;
+  floor: number;
+  status: RoomStatus;
+  roomTypeName: string;
+  /** Días del mes (YYYY-MM-DD) en que la habitación está reservada. */
+  occupiedDays: string[];
+}
+
+export interface CalendarDaySummary {
+  date: string;
+  occupied: number;
+  total: number;
+}
+
+export interface OccupancyCalendar {
+  month: string;
+  days: string[];
+  rooms: CalendarRoom[];
+  summary: CalendarDaySummary[];
+}
