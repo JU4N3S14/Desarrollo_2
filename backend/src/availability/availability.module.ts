@@ -1,22 +1,28 @@
+
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import {
-  NoReservationsOccupancy,
-  ROOM_OCCUPANCY,
-} from '../catalog/room-occupancy';
+
+import { ROOM_OCCUPANCY } from '../catalog/room-occupancy';
 import { Room } from '../rooms/room.entity';
+import { ReservationsModule } from '../reservations/reservations.module';
+import { ReservationsService } from '../reservations/reservations.service';
+
 import { AvailabilityController } from './availability.controller';
 import { AvailabilityService } from './availability.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Room])],
+  imports: [
+    TypeOrmModule.forFeature([Room]),
+    ReservationsModule,
+  ],
   controllers: [AvailabilityController],
   providers: [
     AvailabilityService,
-    // TODO(Reservas): reemplazar por la implementación basada en reservas.
-    { provide: ROOM_OCCUPANCY, useClass: NoReservationsOccupancy },
+    {
+      provide: ROOM_OCCUPANCY,
+      useExisting: ReservationsService,
+    },
   ],
-  // El catálogo comparte este mismo proveedor, así Reservas lo cambia en un solo lugar.
   exports: [ROOM_OCCUPANCY],
 })
 export class AvailabilityModule {}
