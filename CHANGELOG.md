@@ -1,0 +1,55 @@
+# Registro de cambios
+
+Todos los cambios importantes de Hotel Bahía se anotan en este archivo.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
+[Versionado Semántico](https://semver.org/lang/es/). Cómo publicar una versión: ver
+[docs/VERSIONES.md](docs/VERSIONES.md).
+
+## [Sin publicar]
+
+### Agregado
+
+- Pantalla `/reservar`: resumen de la estadía con total estimado, selección de habitación libre,
+  datos del huésped y confirmación con el código de reserva (#24).
+
+## [1.0.0] - 2026-12-11
+
+Primera entrega: inventario, catálogo, disponibilidad y reservas.
+
+### Agregado
+
+- **Inventario (RF-04):** CRUD de tipos de habitación y de habitaciones, con estado operativo
+  (disponible, ocupada, en limpieza, en mantenimiento). Una habitación en mantenimiento no se
+  puede reservar (#4, #5, #8, #15).
+- **Datos de ejemplo:** 3 tipos (Sencilla, Doble, Suite) y 15 habitaciones, con fotos y
+  descripción (#9, #16, #19).
+- **Catálogo (RF-01):** `GET /catalog` con filtros de fechas, huéspedes, tipo y precio (#10, #17).
+- **Disponibilidad (RF-02):** habitaciones libres por rango de fechas (`GET /availability`) y
+  calendario mensual de ocupación (`GET /availability/calendar`) (#21, #40).
+- **Reservas (RF-03):** `POST /reservations` con código único, total con recargo del 20 % en
+  temporada alta (enero, junio, julio y diciembre) y validación de capacidad y fechas.
+  Cancelación con `POST /reservations/:id/cancel`: sin cargo hasta 48 horas antes del check-in;
+  después se cobra la primera noche (#22, #41).
+- **Reservas dobles:** la habitación se bloquea durante la reserva para que, si dos personas
+  reservan a la vez, solo una lo consiga; incluye prueba e2e de concurrencia (#23, #42).
+- **Frontend:**
+  - Portada con buscador, carrusel de fotos y tarjetas de habitaciones (#13, #20).
+  - Páginas de catálogo, inventario (`/admin/inventario`) y disponibilidad
+    (`/admin/disponibilidad`) (#11, #18).
+  - Paleta de colores "Costa Elegante" (#12, #19).
+- **Infraestructura:**
+  - Monorepo con NestJS + TypeORM y Angular; PostgreSQL con Docker Compose (#1, #2, #3).
+  - Integración continua: lint, pruebas unitarias con cobertura de ramas mínima del 70 %, pruebas
+    e2e con PostgreSQL y build del frontend (#7, #14).
+- **Documentación:** guía de arranque y flujo de trabajo del equipo (#6).
+- **Versiones:** este registro de cambios, numeración semántica y publicación automática de cada
+  versión en GitHub Releases (#25).
+
+### Corregido
+
+- `GET /rooms` sin filtros respondía 500 (#15).
+- Borrar un tipo con habitaciones asociadas ahora responde 409 en lugar de un error genérico (#15).
+
+[Sin publicar]: https://github.com/JU4N3S14/Desarrollo_2/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/JU4N3S14/Desarrollo_2/releases/tag/v1.0.0

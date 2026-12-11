@@ -1,0 +1,48 @@
+name: Release
+
+# Publica un Release en GitHub al subir una etiqueta de versión (p. ej. v1.1.0).
+# Pasos para publicar: docs/VERSIONES.md.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publicar versión
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verificar que backend y frontend tienen la versión de la etiqueta
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          for app in backend frontend; do
+            PKG=$(node -p "require('./$app/package.json').version")
+            if [ "$PKG" != "$VERSION" ]; then
+              echo "::error::$app/package.json tiene la versión $PKG, pero la etiqueta es $GITHUB_REF_NAME."
+              exit 1
+            fi
+          done
+
+      - name: Extraer las notas de la versión del CHANGELOG
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          # Copia desde "## [VERSION]" hasta la siguiente sección o los enlaces del final.
+          awk -v header="## [$VERSION]" '
+            found && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+            found { print }
+            index($0, header) == 1 { found = 1 }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md no tiene la sección [$VERSION]."
+            exit 1
+          fi
+          cat notes.md
+
+      - name: Crear el Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
