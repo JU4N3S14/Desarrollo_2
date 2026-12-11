@@ -103,3 +103,34 @@ export interface OccupancyCalendar {
   rooms: CalendarRoom[];
   summary: CalendarDaySummary[];
 }
+
+/** Reservas (RF-03). */
+export enum ReservationStatus {
+  Pending = 'pending',
+  Confirmed = 'confirmed',
+  InProgress = 'in_progress',
+  Completed = 'completed',
+  Cancelled = 'cancelled',
+}
+
+export interface ReservationInput {
+  roomId: number;
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+  guestName: string;
+  guestEmail: string;
+}
+
+export interface Reservation extends ReservationInput {
+  id: number;
+  /** Código visible para el huésped, p. ej. "HB-7K3M9QXA". */
+  code: string;
+  status: ReservationStatus;
+  /** Total en COP calculado por el backend (incluye temporada alta). */
+  total: number;
+  cancellationFee: number;
+  cancelledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

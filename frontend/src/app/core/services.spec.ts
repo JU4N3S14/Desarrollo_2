@@ -6,6 +6,7 @@ import { environment } from '../../environments/environment';
 import { CatalogService } from './catalog.service';
 import { InventoryService } from './inventory.service';
 import { RoomStatus } from './models';
+import { ReservationsService } from './reservations.service';
 
 describe('servicios de la API', () => {
   let http: HttpTestingController;
@@ -107,5 +108,20 @@ describe('servicios de la API', () => {
     http
       .expectOne((r) => r.url === `${api}/availability/calendar` && !r.params.has('month'))
       .flush({});
+  });
+
+  it('ReservationsService crea la reserva con POST', () => {
+    const input = {
+      roomId: 21,
+      checkIn: '2026-12-20',
+      checkOut: '2026-12-22',
+      guests: 2,
+      guestName: 'Ana Pérez',
+      guestEmail: 'ana@correo.com',
+    };
+    TestBed.inject(ReservationsService).create(input).subscribe();
+    const req = http.expectOne({ method: 'POST', url: `${api}/reservations` });
+    expect(req.request.body).toEqual(input);
+    req.flush({});
   });
 });

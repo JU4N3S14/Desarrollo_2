@@ -1,0 +1,141 @@
+<a routerLink="/" fragment="habitaciones" class="back">← Volver a las habitaciones</a>
+
+<header class="page-head">
+  <p class="kicker">Hotel Bahía</p>
+  <h1>{{ reservation() ? 'Reserva confirmada' : 'Completa tu reserva' }}</h1>
+</header>
+
+@if (reservation(); as r) {
+  <section class="card done" role="status">
+    <h2>¡Gracias, {{ r.guestName }}!</h2>
+    <p class="muted">Tu código de reserva es</p>
+    <p class="code">{{ r.code }}</p>
+    <dl class="facts">
+      <div>
+        <dt>Habitación</dt>
+        <dd>{{ bookedRoom()?.number }} · {{ roomType()?.name }}</dd>
+      </div>
+      <div>
+        <dt>Llegada</dt>
+        <dd>{{ r.checkIn | date: 'fullDate' }}</dd>
+      </div>
+      <div>
+        <dt>Salida</dt>
+        <dd>{{ r.checkOut | date: 'fullDate' }}</dd>
+      </div>
+      <div>
+        <dt>Huéspedes</dt>
+        <dd>{{ r.guests }}</dd>
+      </div>
+      <div>
+        <dt>Total</dt>
+        <dd class="total">{{ r.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
+      </div>
+    </dl>
+    <p class="muted">
+      Guarda tu código para cualquier consulta con el hotel. Puedes cancelar sin cargo hasta 48
+      horas antes de la llegada.
+    </p>
+    <a routerLink="/" class="btn primary">Volver al inicio</a>
+  </section>
+} @else if (search; as s) {
+  <div class="layout">
+    <aside class="card summary" aria-label="Resumen de la estadía">
+      <h2>Tu estadía</h2>
+      <dl class="facts">
+        <div>
+          <dt>Habitación</dt>
+          <dd>{{ roomType()?.name ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>Llegada</dt>
+          <dd>{{ s.checkIn | date: 'fullDate' }}</dd>
+        </div>
+        <div>
+          <dt>Salida</dt>
+          <dd>{{ s.checkOut | date: 'fullDate' }}</dd>
+        </div>
+        <div>
+          <dt>Noches · huéspedes</dt>
+          <dd>
+            {{ nights() }} {{ nights() === 1 ? 'noche' : 'noches' }} · {{ s.guests }}
+            {{ s.guests === 1 ? 'huésped' : 'huéspedes' }}
+          </dd>
+        </div>
+        @if (roomType(); as type) {
+          <div>
+            <dt>Tarifa por noche</dt>
+            <dd>{{ type.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
+          </div>
+        }
+        @if (estimatedTotal(); as total) {
+          <div>
+            <dt>Total estimado</dt>
+            <dd class="total">{{ total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
+          </div>
+        }
+      </dl>
+      @if (highSeason()) {
+        <p class="note">Incluye el recargo del 20 % por las noches en temporada alta.</p>
+      }
+    </aside>
+
+    <section class="card">
+      @if (error(); as message) {
+        <p class="alert error" role="alert">{{ message }}</p>
+      }
+
+      @if (loading()) {
+        <p class="muted">Buscando habitaciones disponibles…</p>
+      } @else if (rooms().length > 0) {
+        <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <h2>1. Elige tu habitación</h2>
+          <label>
+            Habitación disponible
+            <select formControlName="roomId">
+              @for (room of rooms(); track room.id) {
+                <option [ngValue]="room.id">
+                  Habitación {{ room.number }} · Piso {{ room.floor }}
+                </option>
+              }
+            </select>
+          </label>
+
+          <h2>2. Datos del huésped</h2>
+          <label>
+            Nombre completo
+            <input type="text" formControlName="guestName" autocomplete="name" maxlength="120" />
+          </label>
+          @if (form.controls.guestName.touched && form.controls.guestName.invalid) {
+            <p class="field-error">Escribe el nombre del huésped.</p>
+          }
+
+          <label>
+            Correo electrónico
+            <input
+              type="email"
+              formControlName="guestEmail"
+              autocomplete="email"
+              maxlength="160"
+              placeholder="correo@ejemplo.com"
+            />
+          </label>
+          @if (form.controls.guestEmail.touched && form.controls.guestEmail.invalid) {
+            <p class="field-error">Escribe un correo válido, por ejemplo ana&#64;correo.com.</p>
+          }
+
+          <button type="submit" class="btn primary" [disabled]="submitting()">
+            {{ submitting() ? 'Reservando…' : 'Confirmar reserva' }}
+          </button>
+        </form>
+      } @else {
+        <a routerLink="/" fragment="habitaciones" class="btn">Buscar otras fechas</a>
+      }
+    </section>
+  </div>
+} @else {
+  <section class="card">
+    <p class="alert error" role="alert">{{ error() }}</p>
+    <a routerLink="/" fragment="buscar" class="btn">Elegir fechas</a>
+  </section>
+}
