@@ -12,6 +12,8 @@
 8. Si cambias una entidad: genera la migración con tu rama actualizada con `main`.
    Nunca edites una migración que ya está en `main`; crea una nueva.
 9. Si usas IA, se declara en el README. Todos deben poder explicar su código.
+10. Si tu PR cambia algo visible, anótalo en `## [Sin publicar]` de `CHANGELOG.md`.
+    Cómo se numeran y publican las versiones: [VERSIONES.md](VERSIONES.md).
 
 ## Integración continua (CI)
 
