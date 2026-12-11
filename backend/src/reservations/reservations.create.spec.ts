@@ -242,9 +242,9 @@ describe('ReservationsService - create', () => {
   });
 
   it('convierte una violación de código único en conflicto', async () => {
-    const driverError = {
+    const driverError = Object.assign(new Error('Unique violation'), {
       code: '23505',
-    };
+    });
 
     const queryError = new QueryFailedError(
       'INSERT INTO reservations',
