@@ -1,0 +1,120 @@
+:host {
+  display: block;
+  max-width: 60rem;
+}
+
+.back {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-head {
+  margin: 1.25rem 0 1.5rem;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+  }
+}
+
+.kicker {
+  margin: 0 0 0.25rem;
+  color: var(--accent-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(0, 1.6fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.2rem;
+}
+
+.facts {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+
+  dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  dd {
+    margin: 0.1rem 0 0;
+    font-weight: 600;
+  }
+
+  .total {
+    font-size: 1.3rem;
+    color: var(--primary);
+  }
+}
+
+.note {
+  margin: 1rem 0 0;
+  color: var(--warning);
+  font-size: 0.85rem;
+}
+
+.form {
+  display: grid;
+  gap: 0.85rem;
+
+  h2:not(:first-child) {
+    margin-top: 0.75rem;
+  }
+
+  input,
+  select {
+    min-height: 2.75rem;
+  }
+
+  .btn {
+    justify-self: start;
+    margin-top: 0.5rem;
+    padding: 0.7rem 1.4rem;
+  }
+}
+
+.done {
+  text-align: center;
+
+  .facts {
+    max-width: 24rem;
+    margin: 1.5rem auto;
+    text-align: left;
+  }
+}
+
+.code {
+  display: inline-block;
+  margin: 0.25rem 0 0;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--primary-dark);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.btn {
+  display: inline-block;
+  text-decoration: none;
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

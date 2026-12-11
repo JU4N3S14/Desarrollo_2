@@ -6,6 +6,13 @@ export function toIsoDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Indica si el texto es una fecha real con formato YYYY-MM-DD (rechaza 2026-02-30). */
+export function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  return toIsoDate(new Date(y, m - 1, d)) === value;
+}
+
 export function addDays(isoDate: string, days: number): string {
   const [y, m, d] = isoDate.split('-').map(Number);
   return toIsoDate(new Date(y, m - 1, d + days));
