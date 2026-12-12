@@ -1,0 +1,172 @@
+<header class="page-head">
+  <div>
+    <p class="kicker">Administración</p>
+    <h1>Panel del hotel</h1>
+    @if (summary(); as s) {
+      <p class="muted">Datos de hoy, {{ s.date | date: 'fullDate' }}.</p>
+    }
+  </div>
+  <button type="button" class="btn" (click)="load()" [disabled]="loading()">
+    {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+  </button>
+</header>
+
+@if (error(); as message) {
+  <p class="alert error" role="alert">{{ message }}</p>
+}
+
+@if (summary(); as s) {
+  <div class="content" [class.reloading]="loading()">
+    <section class="overview">
+      <div class="card hero">
+        <p class="label">Ocupación hoy</p>
+        <p class="hero-value">{{ s.occupancy.rate }} %</p>
+        <p class="muted">{{ s.occupancy.occupied }} de {{ s.occupancy.total }} habitaciones</p>
+      </div>
+
+      <dl class="tiles">
+        <div class="card tile">
+          <dt>Llegadas hoy</dt>
+          <dd>{{ s.reservations.arrivalsToday }}</dd>
+        </div>
+        <div class="card tile">
+          <dt>Salidas hoy</dt>
+          <dd>{{ s.reservations.departuresToday }}</dd>
+        </div>
+        <div class="card tile">
+          <dt>Reservas activas</dt>
+          <dd>{{ s.reservations.active }}</dd>
+        </div>
+        <div class="card tile">
+          <dt>Ingresos del mes</dt>
+          <dd>{{ s.revenue.month | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</dd>
+          @if (revenueChange(); as change) {
+            <p class="delta" [class.up]="change > 0" [class.down]="change < 0">
+              <span aria-hidden="true">{{ change > 0 ? '▲' : '▼' }}</span>
+              {{ change > 0 ? '+' : '' }}{{ change }} % frente al mes anterior
+            </p>
+          } @else if (revenueChange() === 0) {
+            <p class="delta">Igual que el mes anterior</p>
+          } @else {
+            <p class="delta">Sin ingresos el mes anterior</p>
+          }
+        </div>
+        <div class="card tile">
+          <dt>Reservas nuevas del mes</dt>
+          <dd>{{ s.reservations.createdThisMonth }}</dd>
+        </div>
+        <div class="card tile">
+          <dt>Cancelaciones del mes</dt>
+          <dd>{{ s.reservations.cancelledThisMonth }}</dd>
+          <p class="delta">
+            Cargos: {{ s.revenue.cancellationFees | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+          </p>
+        </div>
+      </dl>
+    </section>
+
+    <div class="columns">
+      <section class="card chart-card" aria-labelledby="week-title">
+        <h2 id="week-title">Habitaciones ocupadas, próximos 7 días</h2>
+        <div class="chart">
+          <div class="plot">
+            <div class="reference">
+              <span>Capacidad · {{ s.occupancy.total }}</span>
+            </div>
+            @for (day of s.occupancy.days; track day.date) {
+              <div class="slot" tabindex="0" role="img" [attr.aria-label]="dayDescription(day)">
+                @if (day.occupied > 0) {
+                  <div class="bar" [style.height.%]="barHeight(day)"></div>
+                }
+                <div class="tip" aria-hidden="true">
+                  <strong>{{ day.occupied }} de {{ day.total }}</strong>
+                  <span>{{ dayLabel(day.date) }}</span>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="axis" aria-hidden="true">
+            @for (day of s.occupancy.days; track day.date) {
+              <span>{{ dayLabel(day.date) }}</span>
+            }
+          </div>
+        </div>
+        <details>
+          <summary>Ver como tabla</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Día</th>
+                <th scope="col">Ocupadas</th>
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (day of s.occupancy.days; track day.date) {
+                <tr>
+                  <td>{{ day.date | date: 'EEEE d' }}</td>
+                  <td class="num">{{ day.occupied }}</td>
+                  <td class="num">{{ day.total }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="rooms-title">
+        <h2 id="rooms-title">Estado de las habitaciones</h2>
+        <dl class="statuses">
+          @for (status of roomStatuses; track status) {
+            <div>
+              <dt>{{ roomStatusLabels[status] }}</dt>
+              <dd class="num">{{ s.rooms.byStatus[status] }}</dd>
+            </div>
+          }
+          <div class="total">
+            <dt>Total</dt>
+            <dd class="num">{{ s.rooms.total }}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="recent-title">
+      <h2 id="recent-title">Últimas reservas</h2>
+      @if (s.recent.length === 0) {
+        <p class="muted">Todavía no hay reservas.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Huésped</th>
+                <th scope="col">Habitación</th>
+                <th scope="col">Llegada</th>
+                <th scope="col">Salida</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of s.recent; track r.id) {
+                <tr>
+                  <td class="code">{{ r.code }}</td>
+                  <td>{{ r.guestName }}</td>
+                  <td>{{ r.roomNumber }}</td>
+                  <td>{{ r.checkIn | date: 'mediumDate' }}</td>
+                  <td>{{ r.checkOut | date: 'mediumDate' }}</td>
+                  <td>{{ reservationStatusLabels[r.status] }}</td>
+                  <td class="num">{{ r.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+} @else if (loading()) {
+  <p class="muted">Cargando el panel…</p>
+}

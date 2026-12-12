@@ -46,14 +46,14 @@ describe('LoginPage', () => {
     expect(el.textContent).toContain('Escribe tu contraseña.');
   });
 
-  it('el administrador entra al inventario', async () => {
+  it('el administrador entra al panel', async () => {
     const { fill, submit, navigate } = await render();
     auth.login.mockReturnValue(of(ADMIN));
     fill('email', ' admin@hotelbahia.com ');
     fill('password', 'Admin123*');
     await submit();
     expect(auth.login).toHaveBeenCalledWith('admin@hotelbahia.com', 'Admin123*');
-    expect(navigate).toHaveBeenCalledWith('/admin/inventario');
+    expect(navigate).toHaveBeenCalledWith('/admin/panel');
   });
 
   it('vuelve a la página que se había pedido', async () => {

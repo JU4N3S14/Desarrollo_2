@@ -36,9 +36,9 @@ describe('App', () => {
     expect(el.querySelector('.session')?.textContent).toContain('Recepcionista');
   });
 
-  it('solo el administrador ve el inventario', async () => {
+  it('solo el administrador ve el panel y el inventario', async () => {
     const { links } = await render(ADMIN);
-    expect(links()).toEqual(['Disponibilidad', 'Habitaciones', 'Inventario', 'Reservar']);
+    expect(links()).toEqual(['Panel', 'Disponibilidad', 'Habitaciones', 'Inventario', 'Reservar']);
   });
 
   it('Salir cierra la sesión y vuelve a la portada', async () => {

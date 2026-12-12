@@ -15,6 +15,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Inicio de sesión del personal en `/login` con roles de administrador y recepcionista
   (`POST /auth/login`, `GET /auth/me`). La pantalla de disponibilidad y el calendario de ocupación
   (`GET /availability/calendar`) ahora exigen iniciar sesión como personal del hotel (#26).
+- Panel del administrador en `/admin/panel` (`GET /dashboard`): ocupación de hoy y de los próximos
+  7 días, llegadas y salidas del día, reservas activas, ingresos del mes frente al anterior,
+  cancelaciones, estado de las habitaciones y últimas reservas (#28).
 
 ### Cambiado
 

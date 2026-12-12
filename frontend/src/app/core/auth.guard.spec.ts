@@ -46,6 +46,6 @@ describe('roleGuard', () => {
     current = RECEPTIONIST;
     expect(serialize(run('/admin/inventario', Role.Admin))).toBe('/admin/disponibilidad');
     current = ADMIN;
-    expect(serialize(run('/solo-recepcion', Role.Receptionist))).toBe('/admin/inventario');
+    expect(serialize(run('/solo-recepcion', Role.Receptionist))).toBe('/admin/panel');
   });
 });
