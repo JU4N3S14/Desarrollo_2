@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { roleGuard } from './core/auth.guard';
+import { Role } from './core/models';
 
 export const routes: Routes = [
   {
@@ -12,15 +14,26 @@ export const routes: Routes = [
     loadComponent: () => import('./reservations/reservation.page').then((m) => m.ReservationPage),
   },
   {
-    // TODO(Seguridad): proteger con el guard de rol Administrador cuando exista.
+    path: 'admin/panel',
+    title: 'Panel · Hotel Bahía',
+    canActivate: [roleGuard(Role.Admin)],
+    loadComponent: () => import('./admin/dashboard/dashboard.page').then((m) => m.DashboardPage),
+  },
+  {
     path: 'admin/inventario',
     title: 'Inventario · Hotel Bahía',
+    canActivate: [roleGuard(Role.Admin)],
     loadComponent: () => import('./admin/inventory/inventory.page').then((m) => m.InventoryPage),
   },
   {
-    // TODO(Seguridad): proteger con el guard de rol Recepcionista/Administrador cuando exista.
+    path: 'login',
+    title: 'Ingresar · Hotel Bahía',
+    loadComponent: () => import('./login/login.page').then((m) => m.LoginPage),
+  },
+  {
     path: 'admin/disponibilidad',
     title: 'Disponibilidad · Hotel Bahía',
+    canActivate: [roleGuard(Role.Admin, Role.Receptionist)],
     loadComponent: () =>
       import('./admin/availability/availability.page').then((m) => m.AvailabilityPage),
   },

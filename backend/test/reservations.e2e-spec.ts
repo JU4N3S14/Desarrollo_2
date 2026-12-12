@@ -1,10 +1,11 @@
-
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { Role } from '../src/auth/role.enum';
+import { authHeader } from './auth-helper';
 
 describe('Reservas y concurrencia (e2e)', () => {
   let app: INestApplication<App>;
@@ -14,6 +15,7 @@ describe('Reservas y concurrencia (e2e)', () => {
   let roomTypeId: number;
   let roomId: number;
   const reservationIds: number[] = [];
+  let admin: { Authorization: string };
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -33,22 +35,23 @@ describe('Reservas y concurrencia (e2e)', () => {
     await app.init();
 
     dataSource = app.get(DataSource);
+    admin = await authHeader(app, Role.ADMIN);
   });
 
   afterAll(async () => {
     try {
       // Eliminar las reservas de prueba antes de eliminar la habitación.
       if (roomId) {
-        await dataSource.query(
-          'DELETE FROM reservations WHERE room_id = $1',
-          [roomId],
-        );
+        await dataSource.query('DELETE FROM reservations WHERE room_id = $1', [
+          roomId,
+        ]);
       }
 
       // Eliminar la habitación de prueba.
       if (roomId) {
         await request(app.getHttpServer())
           .delete(`/rooms/${roomId}`)
+          .set(admin)
           .expect(204);
       }
 
@@ -56,6 +59,7 @@ describe('Reservas y concurrencia (e2e)', () => {
       if (roomTypeId) {
         await request(app.getHttpServer())
           .delete(`/room-types/${roomTypeId}`)
+          .set(admin)
           .expect(204);
       }
     } finally {
@@ -67,6 +71,7 @@ describe('Reservas y concurrencia (e2e)', () => {
     // 1. Crear un tipo de habitación exclusivo para esta prueba.
     const typeResponse = await request(app.getHttpServer())
       .post('/room-types')
+      .set(admin)
       .send({
         name: `E2E Reservas ${suffix}`,
         capacity: 2,
@@ -79,6 +84,7 @@ describe('Reservas y concurrencia (e2e)', () => {
     // 2. Crear una habitación exclusiva para esta prueba.
     const roomResponse = await request(app.getHttpServer())
       .post('/rooms')
+      .set(admin)
       .send({
         number: `E${suffix}`,
         floor: 9,
