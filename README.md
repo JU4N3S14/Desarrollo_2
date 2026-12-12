@@ -28,6 +28,14 @@ npm start
 - API: http://localhost:3000
 - Frontend: http://localhost:4200
 
+### Estado del sistema
+
+| Ruta           | Para qué sirve                                                                 |
+| -------------- | ------------------------------------------------------------------------------ |
+| `GET /health`  | Responde 200 si la API y la base de datos funcionan, y 503 si algo falla.       |
+| `GET /version` | Versión, commit, entorno y hora de arranque de la API que está corriendo.       |
+| `GET /metrics` | Métricas en formato Prometheus: memoria, tiempo encendida y peticiones por ruta. |
+
 ### Notas por sistema
 - **Linux**: con nvm, `nvm install 24 && nvm use 24`. Para Docker, agregar tu usuario al grupo `docker`.
 - **Windows**: instalar Node 24 desde nodejs.org y activar WSL2 para Docker Desktop.
