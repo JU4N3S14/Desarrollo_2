@@ -28,6 +28,18 @@ npm start
 - API: http://localhost:3000
 - Frontend: http://localhost:4200
 
+### Usuarios de prueba
+
+La migración `CreateUsers` crea dos usuarios para entrar en http://localhost:4200/login:
+
+| Rol           | Correo                     | Contraseña      | Puede entrar a      |
+| ------------- | -------------------------- | --------------- | ------------------- |
+| Administrador | `admin@hotelbahia.com`     | `Admin123*`     | Todas las pantallas |
+| Recepcionista | `recepcion@hotelbahia.com` | `Recepcion123*` | Disponibilidad      |
+
+Las contraseñas salen de `SEED_ADMIN_PASSWORD` y `SEED_RECEPTION_PASSWORD` en `.env`; cámbialas antes
+de correr las migraciones en cualquier entorno que no sea tu computador.
+
 ### Notas por sistema
 - **Linux**: con nvm, `nvm install 24 && nvm use 24`. Para Docker, agregar tu usuario al grupo `docker`.
 - **Windows**: instalar Node 24 desde nodejs.org y activar WSL2 para Docker Desktop.

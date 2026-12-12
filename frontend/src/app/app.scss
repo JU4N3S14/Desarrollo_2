@@ -76,6 +76,36 @@ nav {
     }
   }
 
+  .session {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.2;
+    text-transform: none;
+    letter-spacing: normal;
+
+    small {
+      font-weight: 400;
+      opacity: 0.75;
+    }
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    opacity: 0.85;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
   .cta {
     opacity: 1;
     padding: 0.55rem 1.1rem;
