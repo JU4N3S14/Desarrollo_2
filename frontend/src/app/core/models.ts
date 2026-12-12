@@ -134,3 +134,11 @@ export interface Reservation extends ReservationInput {
   createdAt: string;
   updatedAt: string;
 }
+
+/** Versión que corre en el servidor (GET /version). */
+export interface VersionInfo {
+  version: string;
+  commit: string;
+  environment: string;
+  startedAt: string;
+}

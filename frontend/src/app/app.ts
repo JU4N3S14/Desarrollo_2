@@ -1,7 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { catchError, filter, map, of } from 'rxjs';
+import { StatusService } from './core/status.service';
+
+export const REPOSITORY_URL = 'https://github.com/JU4N3S14/Desarrollo_2';
 
 @Component({
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -22,6 +25,18 @@ export class App {
   );
 
   protected readonly year = new Date().getFullYear();
+
+  /** Versión y commit publicados; si la API no responde, el pie no los muestra. */
+  protected readonly version = toSignal(
+    inject(StatusService)
+      .version()
+      .pipe(catchError(() => of(null))),
+    { initialValue: null },
+  );
+
+  protected commitUrl(commit: string): string | null {
+    return /^[0-9a-f]{7,40}$/i.test(commit) ? `${REPOSITORY_URL}/commit/${commit}` : null;
+  }
 
   private isHome(): boolean {
     return this.router.url.split(/[?#]/)[0] === '/';

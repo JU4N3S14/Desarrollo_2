@@ -106,6 +106,16 @@ nav {
   }
 }
 
+.version {
+  width: 100%;
+  font-size: 0.75rem;
+  opacity: 0.8;
+
+  a {
+    color: inherit;
+  }
+}
+
 .brand-name {
   font-family: var(--font-display);
   color: #fff;
