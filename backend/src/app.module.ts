@@ -8,6 +8,7 @@ import { RoomTypesModule } from './room-types/room-types.module';
 import { RoomsModule } from './rooms/rooms.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { ReservationsModule } from './reservations/reservations.module';
+import { StatusModule } from './status/status.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { ReservationsModule } from './reservations/reservations.module';
     ReservationsModule,
     CatalogModule,
     AvailabilityModule,
+    StatusModule,
   ],
   controllers: [AppController],
   providers: [AppService],
