@@ -12,6 +12,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - Pantalla `/reservar`: resumen de la estadía con total estimado, selección de habitación libre,
   datos del huésped y confirmación con el código de reserva (#24).
+- Registros (logs) del backend en formato JSON, una línea por evento, incluida cada petición HTTP
+  con su método, ruta, código y duración. Con `LOG_FILE` también se guardan en un archivo y con
+  `LOG_LEVEL` se elige el nivel. Las contraseñas y los tokens nunca se escriben (#30).
 
 ## [1.0.0] - 2026-12-11
 
