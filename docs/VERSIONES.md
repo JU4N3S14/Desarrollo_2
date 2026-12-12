@@ -1,7 +1,8 @@
 # Versiones y registro de cambios
 
-Cada entrega se publica como una versión numerada (`v1.0.0`, `v1.1.0`, ...) con su lista de
-cambios en [CHANGELOG.md](../CHANGELOG.md).
+Cada entrega se publica como una versión numerada con su lista de cambios en
+[CHANGELOG.md](../CHANGELOG.md): `v0.1.0` (entrega 1), `v0.2.0` (entrega 2), `v0.3.0`
+(entrega 3) y `v1.0.0` (entrega final).
 
 ## Cómo se numera
 
