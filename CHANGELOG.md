@@ -16,6 +16,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   (`POST /auth/login`, `GET /auth/me`). La pantalla de disponibilidad y el calendario de ocupación
   (`GET /availability/calendar`) ahora exigen iniciar sesión como personal del hotel (#26).
 
+### Cambiado
+
+- Solo el administrador puede entrar a `/admin/inventario` y crear, editar o borrar tipos de
+  habitación y habitaciones (`POST`, `PATCH` y `DELETE` de `/room-types` y `/rooms`). Consultarlos
+  sigue siendo público (#27).
+
 ## [1.0.0] - 2026-12-11
 
 Primera entrega: inventario, catálogo, disponibilidad y reservas.

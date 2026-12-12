@@ -14,7 +14,9 @@
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Habitaciones
     </a>
-    <a routerLink="/admin/inventario" routerLinkActive="active">Inventario</a>
+    @if (isAdmin()) {
+      <a routerLink="/admin/inventario" routerLinkActive="active">Inventario</a>
+    }
     <a routerLink="/" fragment="buscar" class="cta">Reservar</a>
     @if (user(); as u) {
       <span class="session" [title]="u.email">
