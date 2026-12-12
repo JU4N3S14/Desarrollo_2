@@ -143,9 +143,20 @@ nav {
 }
 
 @media (max-width: 640px) {
+  // Con sesión iniciada hay más enlaces: pasan a otra línea en vez de salirse.
+  .topbar {
+    flex-wrap: wrap;
+  }
+
   nav {
-    gap: 0.9rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem 0.9rem;
     font-size: 0.75rem;
+  }
+
+  nav .session small {
+    display: none;
   }
 
   nav .cta {
