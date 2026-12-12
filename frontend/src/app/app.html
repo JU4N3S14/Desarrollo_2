@@ -8,7 +8,6 @@
     Hotel Bahía
   </a>
   <nav aria-label="Principal">
-
     <a routerLink="/admin/disponibilidad" routerLinkActive="active">Disponibilidad</a>
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Habitaciones
@@ -26,5 +25,15 @@
   <div class="container">
     <span class="brand-name">Hotel Bahía</span>
     <span>© {{ year }} · Proyecto académico, Universidad del Valle</span>
+    @if (version(); as v) {
+      <span class="version">
+        Versión {{ v.version }} ·
+        @if (commitUrl(v.commit); as url) {
+          <a [href]="url" target="_blank" rel="noopener">commit {{ v.commit }}</a>
+        } @else {
+          commit {{ v.commit }}
+        }
+      </span>
+    }
   </div>
 </footer>

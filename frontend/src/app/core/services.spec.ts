@@ -7,6 +7,7 @@ import { CatalogService } from './catalog.service';
 import { InventoryService } from './inventory.service';
 import { RoomStatus } from './models';
 import { ReservationsService } from './reservations.service';
+import { StatusService } from './status.service';
 
 describe('servicios de la API', () => {
   let http: HttpTestingController;
@@ -108,6 +109,11 @@ describe('servicios de la API', () => {
     http
       .expectOne((r) => r.url === `${api}/availability/calendar` && !r.params.has('month'))
       .flush({});
+  });
+
+  it('StatusService consulta la versión publicada', () => {
+    TestBed.inject(StatusService).version().subscribe();
+    http.expectOne({ method: 'GET', url: `${api}/version` }).flush({});
   });
 
   it('ReservationsService crea la reserva con POST', () => {
