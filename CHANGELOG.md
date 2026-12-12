@@ -14,6 +14,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
   datos del huésped y confirmación con el código de reserva (#24).
 - Rutas para revisar el estado del sistema: `GET /health` (API y base de datos), `GET /version`
   (versión y commit que corren) y `GET /metrics` (métricas en formato Prometheus) (#29).
+- Monitor de disponibilidad: cada 15 minutos revisa la API y la web publicadas y, si se caen, abre
+  un issue con la etiqueta `caida` que se cierra solo cuando vuelven (#32).
 
 ## [1.0.0] - 2026-12-11
 
