@@ -8,13 +8,22 @@
     Hotel Bahía
   </a>
   <nav aria-label="Principal">
-
-    <a routerLink="/admin/disponibilidad" routerLinkActive="active">Disponibilidad</a>
+    @if (isStaff()) {
+      <a routerLink="/admin/disponibilidad" routerLinkActive="active">Disponibilidad</a>
+    }
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Habitaciones
     </a>
     <a routerLink="/admin/inventario" routerLinkActive="active">Inventario</a>
     <a routerLink="/" fragment="buscar" class="cta">Reservar</a>
+    @if (user(); as u) {
+      <span class="session" [title]="u.email">
+        {{ u.name }} <small>{{ roleLabels[u.role] }}</small>
+      </span>
+      <button type="button" class="link" (click)="logout()">Salir</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Ingresar</a>
+    }
   </nav>
 </header>
 

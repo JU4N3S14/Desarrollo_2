@@ -134,3 +134,26 @@ export interface Reservation extends ReservationInput {
   createdAt: string;
   updatedAt: string;
 }
+
+/** Sesión del personal del hotel. */
+export enum Role {
+  Admin = 'admin',
+  Receptionist = 'receptionist',
+}
+
+export const ROLE_LABELS: Record<Role, string> = {
+  [Role.Admin]: 'Administrador',
+  [Role.Receptionist]: 'Recepcionista',
+};
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  name: string;
+  role: Role;
+}
+
+export interface LoginResponse {
+  accessToken: string;
+  user: AuthUser;
+}

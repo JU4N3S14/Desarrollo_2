@@ -76,6 +76,36 @@ nav {
     }
   }
 
+  .session {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.2;
+    text-transform: none;
+    letter-spacing: normal;
+
+    small {
+      font-weight: 400;
+      opacity: 0.75;
+    }
+  }
+
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    opacity: 0.85;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
   .cta {
     opacity: 1;
     padding: 0.55rem 1.1rem;
@@ -113,9 +143,20 @@ nav {
 }
 
 @media (max-width: 640px) {
+  // Con sesión iniciada hay más enlaces: pasan a otra línea en vez de salirse.
+  .topbar {
+    flex-wrap: wrap;
+  }
+
   nav {
-    gap: 0.9rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem 0.9rem;
     font-size: 0.75rem;
+  }
+
+  nav .session small {
+    display: none;
   }
 
   nav .cta {
