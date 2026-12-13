@@ -23,6 +23,9 @@ Segunda entrega en curso (v0.2.0): disponibilidad, reservas, seguridad, versione
   reservan a la vez, solo una lo consiga; incluye prueba e2e de concurrencia (#23, #42).
 - Pantalla `/reservar`: resumen de la estadía con total estimado, selección de habitación libre,
   datos del huésped y confirmación con el código de reserva (#24).
+- Registros (logs) del backend en formato JSON, una línea por evento, incluida cada petición HTTP
+  con su método, ruta, código y duración. Con `LOG_FILE` también se guardan en un archivo y con
+  `LOG_LEVEL` se elige el nivel. Las contraseñas y los tokens nunca se escriben (#30).
 - Rutas para revisar el estado del sistema: `GET /health` (API y base de datos), `GET /version`
   (versión y commit que corren) y `GET /metrics` (métricas en formato Prometheus) (#29).
 - Inicio de sesión del personal en `/login` con roles de administrador y recepcionista
