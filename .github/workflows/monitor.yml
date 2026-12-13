@@ -1,0 +1,80 @@
+name: Monitor de disponibilidad
+
+# Revisa cada 15 minutos que la API (/health) y la página web publicadas respondan.
+# Si algo se cae abre un issue con la etiqueta "caida" (GitHub avisa por correo a
+# quienes siguen el repositorio). Mientras siga caída no repite el aviso, y cuando
+# vuelve comenta y cierra el issue.
+# Configuración: docs/MONITOREO.md.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+# Una revisión a la vez; si una tarda, la siguiente espera en vez de cancelarla.
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  LABEL: caida
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  check:
+    name: Revisar la app publicada
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      MONITOR_API_URL: ${{ vars.MONITOR_API_URL }}
+      MONITOR_WEB_URL: ${{ vars.MONITOR_WEB_URL }}
+    steps:
+      - name: Saltar si no hay direcciones configuradas
+        if: env.MONITOR_API_URL == '' && env.MONITOR_WEB_URL == ''
+        run: echo "::notice::Define las variables MONITOR_API_URL y MONITOR_WEB_URL del repositorio para activar el monitor."
+
+      - uses: actions/checkout@v4
+        if: env.MONITOR_API_URL != '' || env.MONITOR_WEB_URL != ''
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-node@v4
+        if: env.MONITOR_API_URL != '' || env.MONITOR_WEB_URL != ''
+        with:
+          node-version: 24
+
+      - name: Revisar API y web
+        id: check
+        if: env.MONITOR_API_URL != '' || env.MONITOR_WEB_URL != ''
+        continue-on-error: true
+        run: node .github/scripts/check-uptime.mjs
+
+      - name: Avisar la caída
+        if: steps.check.outputs.down == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMMARY: ${{ steps.check.outputs.summary }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create "$LABEL" --color B60205 --description "La app publicada no responde" --force
+          OPEN=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number')
+          BODY=$(printf '%s\n\n%s\n\nRevisión: %s' "El monitor no pudo comunicarse con la app el $(date -u '+%Y-%m-%d %H:%M') UTC:" "$SUMMARY" "$RUN_URL")
+          if [ -z "$OPEN" ]; then
+            gh issue create --title "La app no responde" --label "$LABEL" --body "$BODY"
+          else
+            echo "Ya hay un aviso abierto (#$OPEN); no se repite."
+          fi
+          exit 1
+
+      - name: Cerrar el aviso si la app volvió
+        if: steps.check.outcome == 'success' && steps.check.outputs.down != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OPEN=$(gh issue list --label "$LABEL" --state open --json number --jq '.[0].number')
+          if [ -n "$OPEN" ]; then
+            gh issue close "$OPEN" --comment "La app volvió a responder el $(date -u '+%Y-%m-%d %H:%M') UTC."
+          fi

@@ -28,6 +28,8 @@ Segunda entrega en curso (v0.2.0): disponibilidad, reservas, seguridad, versione
   `LOG_LEVEL` se elige el nivel. Las contraseñas y los tokens nunca se escriben (#30).
 - Rutas para revisar el estado del sistema: `GET /health` (API y base de datos), `GET /version`
   (versión y commit que corren) y `GET /metrics` (métricas en formato Prometheus) (#29).
+- Monitor de disponibilidad: cada 15 minutos revisa la API y la web publicadas y, si se caen, abre
+  un issue con la etiqueta `caida` que se cierra solo cuando vuelven (#32).
 - El pie de página muestra la versión y el commit publicados, con enlace al commit en GitHub (#31).
 - Inicio de sesión del personal en `/login` con roles de administrador y recepcionista
   (`POST /auth/login`, `GET /auth/me`). La pantalla de disponibilidad y el calendario de ocupación

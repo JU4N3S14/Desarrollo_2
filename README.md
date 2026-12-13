@@ -36,6 +36,9 @@ npm start
 | `GET /version` | Versión, commit, entorno y hora de arranque de la API que está corriendo.       |
 | `GET /metrics` | Métricas en formato Prometheus: memoria, tiempo encendida y peticiones por ruta. |
 
+Un monitor revisa cada 15 minutos que la app publicada responda y avisa si se cae: ver
+[docs/MONITOREO.md](docs/MONITOREO.md).
+
 ### Usuarios de prueba
 
 La migración `CreateUsers` crea dos usuarios para entrar en http://localhost:4200/login:
