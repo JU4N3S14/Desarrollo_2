@@ -8,7 +8,7 @@ import { AuthUser, Role } from './models';
 
 describe('funciones de sesión', () => {
   it('homeFor lleva a cada rol a su pantalla', () => {
-    expect(homeFor(Role.Admin)).toBe('/admin/inventario');
+    expect(homeFor(Role.Admin)).toBe('/admin/panel');
     expect(homeFor(Role.Receptionist)).toBe('/admin/disponibilidad');
   });
 

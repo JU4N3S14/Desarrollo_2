@@ -26,6 +26,9 @@ Segunda entrega en curso (v0.2.0): disponibilidad, reservas, seguridad, versione
 - Inicio de sesión del personal en `/login` con roles de administrador y recepcionista
   (`POST /auth/login`, `GET /auth/me`). La pantalla de disponibilidad y el calendario de ocupación
   (`GET /availability/calendar`) ahora exigen iniciar sesión como personal del hotel (#26).
+- Panel del administrador en `/admin/panel` (`GET /dashboard`): ocupación de hoy y de los próximos
+  7 días, llegadas y salidas del día, reservas activas, ingresos del mes frente al anterior,
+  cancelaciones, estado de las habitaciones y últimas reservas (#28).
 - **Versiones:** este registro de cambios, numeración semántica y publicación automática de cada
   versión en GitHub Releases (#25).
 

@@ -1,0 +1,272 @@
+:host {
+  display: block;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.5rem 0 1.5rem;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+
+.kicker {
+  margin: 0 0 0.25rem;
+  color: var(--accent-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+
+.content {
+  display: grid;
+  gap: 1.25rem;
+  transition: opacity 0.2s;
+
+  &.reloading {
+    opacity: 0.6;
+  }
+}
+
+// Evita que la tabla ancha estire la página en pantallas pequeñas.
+.content > *,
+.overview > *,
+.columns > * {
+  min-width: 0;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) 3fr;
+  gap: 1.25rem;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.label,
+.tile dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.hero-value {
+  font-size: 3.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.tile dd {
+  margin: 0.35rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.delta {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+
+  &.up {
+    color: var(--success);
+  }
+
+  &.down {
+    color: var(--danger);
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.chart {
+  padding-top: 1.25rem;
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 10rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.reference {
+  position: absolute;
+  inset: 0 0 auto;
+  border-top: 1.5px dashed var(--muted);
+  pointer-events: none;
+
+  span {
+    position: absolute;
+    right: 0;
+    bottom: 0.25rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+}
+
+.slot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1;
+  height: 100%;
+  outline: none;
+  cursor: default;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--surface-muted);
+
+    .tip {
+      display: flex;
+    }
+
+    .bar {
+      background: var(--primary-dark);
+    }
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+}
+
+.bar {
+  width: 100%;
+  max-width: 24px;
+  background: var(--primary);
+  border-radius: 4px 4px 0 0;
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 0.25rem);
+  z-index: 1;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+  white-space: nowrap;
+  font-size: 0.8rem;
+
+  span {
+    color: var(--muted);
+  }
+}
+
+.axis {
+  display: flex;
+  justify-content: space-around;
+  padding-top: 0.4rem;
+
+  span {
+    flex: 1;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+}
+
+details {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+
+  summary {
+    cursor: pointer;
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  table {
+    margin-top: 0.5rem;
+  }
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.statuses {
+  margin: 0;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .total {
+    border-bottom: 0;
+    font-weight: 600;
+  }
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 800px) {
+  .overview,
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

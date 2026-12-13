@@ -8,6 +8,9 @@
     Hotel Bahía
   </a>
   <nav aria-label="Principal">
+    @if (isAdmin()) {
+      <a routerLink="/admin/panel" routerLinkActive="active">Panel</a>
+    }
     @if (isStaff()) {
       <a routerLink="/admin/disponibilidad" routerLinkActive="active">Disponibilidad</a>
     }

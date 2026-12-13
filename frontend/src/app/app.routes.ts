@@ -14,6 +14,12 @@ export const routes: Routes = [
     loadComponent: () => import('./reservations/reservation.page').then((m) => m.ReservationPage),
   },
   {
+    path: 'admin/panel',
+    title: 'Panel · Hotel Bahía',
+    canActivate: [roleGuard(Role.Admin)],
+    loadComponent: () => import('./admin/dashboard/dashboard.page').then((m) => m.DashboardPage),
+  },
+  {
     path: 'admin/inventario',
     title: 'Inventario · Hotel Bahía',
     canActivate: [roleGuard(Role.Admin)],

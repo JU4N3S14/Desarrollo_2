@@ -13,7 +13,7 @@ interface Session {
 
 /** Pantalla a la que va cada rol al iniciar sesión. */
 export function homeFor(role: Role): string {
-  return role === Role.Admin ? '/admin/inventario' : '/admin/disponibilidad';
+  return role === Role.Admin ? '/admin/panel' : '/admin/disponibilidad';
 }
 
 /** Lee el vencimiento (exp) del token; si no se puede leer, se toma como vencido. */
