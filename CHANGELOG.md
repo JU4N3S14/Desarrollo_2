@@ -29,6 +29,12 @@ Segunda entrega en curso (v0.2.0): disponibilidad, reservas, seguridad, versione
 - **Versiones:** este registro de cambios, numeración semántica y publicación automática de cada
   versión en GitHub Releases (#25).
 
+### Cambiado
+
+- Solo el administrador puede entrar a `/admin/inventario` y crear, editar o borrar tipos de
+  habitación y habitaciones (`POST`, `PATCH` y `DELETE` de `/room-types` y `/rooms`). Consultarlos
+  sigue siendo público (#27).
+
 ## [0.1.0] - 2026-12-06
 
 Primera entrega: catálogo, inventario, pruebas e integración continua.

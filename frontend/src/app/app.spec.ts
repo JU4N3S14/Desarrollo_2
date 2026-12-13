@@ -26,14 +26,19 @@ describe('App', () => {
   it('muestra la marca y la navegación pública', async () => {
     const { el, links } = await render(null);
     expect(el.querySelector('.brand')?.textContent).toContain('Hotel Bahía');
-    expect(links()).toEqual(['Habitaciones', 'Inventario', 'Reservar', 'Ingresar']);
+    expect(links()).toEqual(['Habitaciones', 'Reservar', 'Ingresar']);
   });
 
   it('el personal ve disponibilidad, su nombre y su rol', async () => {
     const { el, links } = await render(RECEPTIONIST);
-    expect(links()).toEqual(['Disponibilidad', 'Habitaciones', 'Inventario', 'Reservar']);
+    expect(links()).toEqual(['Disponibilidad', 'Habitaciones', 'Reservar']);
     expect(el.querySelector('.session')?.textContent).toContain('Recepción');
     expect(el.querySelector('.session')?.textContent).toContain('Recepcionista');
+  });
+
+  it('solo el administrador ve el inventario', async () => {
+    const { links } = await render(ADMIN);
+    expect(links()).toEqual(['Disponibilidad', 'Habitaciones', 'Inventario', 'Reservar']);
   });
 
   it('Salir cierra la sesión y vuelve a la portada', async () => {

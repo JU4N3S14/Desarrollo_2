@@ -34,6 +34,8 @@ export class App {
     return role === Role.Admin || role === Role.Receptionist;
   });
 
+  protected readonly isAdmin = computed(() => this.user()?.role === Role.Admin);
+
   protected logout(): void {
     this.auth.logout();
     void this.router.navigateByUrl('/');

@@ -14,9 +14,9 @@ export const routes: Routes = [
     loadComponent: () => import('./reservations/reservation.page').then((m) => m.ReservationPage),
   },
   {
-    // TODO(Seguridad): proteger con el guard de rol Administrador cuando exista.
     path: 'admin/inventario',
     title: 'Inventario · Hotel Bahía',
+    canActivate: [roleGuard(Role.Admin)],
     loadComponent: () => import('./admin/inventory/inventory.page').then((m) => m.InventoryPage),
   },
   {
