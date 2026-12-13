@@ -8,6 +8,7 @@ import { RoomTypesModule } from './room-types/room-types.module';
 import { RoomsModule } from './rooms/rooms.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { ReservationsModule } from './reservations/reservations.module';
+import { StatusModule } from './status/status.module';
 import { AuthModule } from './auth/auth.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 
@@ -36,6 +37,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     ReservationsModule,
     CatalogModule,
     AvailabilityModule,
+    StatusModule,
     DashboardModule,
   ],
   controllers: [AppController],

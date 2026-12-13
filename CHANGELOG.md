@@ -23,6 +23,8 @@ Segunda entrega en curso (v0.2.0): disponibilidad, reservas, seguridad, versione
   reservan a la vez, solo una lo consiga; incluye prueba e2e de concurrencia (#23, #42).
 - Pantalla `/reservar`: resumen de la estadía con total estimado, selección de habitación libre,
   datos del huésped y confirmación con el código de reserva (#24).
+- Rutas para revisar el estado del sistema: `GET /health` (API y base de datos), `GET /version`
+  (versión y commit que corren) y `GET /metrics` (métricas en formato Prometheus) (#29).
 - Inicio de sesión del personal en `/login` con roles de administrador y recepcionista
   (`POST /auth/login`, `GET /auth/me`). La pantalla de disponibilidad y el calendario de ocupación
   (`GET /availability/calendar`) ahora exigen iniciar sesión como personal del hotel (#26).
