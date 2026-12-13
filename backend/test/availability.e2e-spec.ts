@@ -3,6 +3,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { Role } from '../src/auth/role.enum';
+import { authHeader } from './auth-helper';
 
 interface FreeRoomsBody {
   nights: number;
@@ -19,6 +21,7 @@ interface CalendarBody {
 /** Disponibilidad (RF-02) contra PostgreSQL con los datos semilla cargados. */
 describe('Disponibilidad (e2e)', () => {
   let app: INestApplication<App>;
+  let staff: { Authorization: string };
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -33,6 +36,7 @@ describe('Disponibilidad (e2e)', () => {
       }),
     );
     await app.init();
+    staff = await authHeader(app, Role.RECEPTIONIST);
   });
 
   afterAll(() => app.close());
@@ -60,6 +64,7 @@ describe('Disponibilidad (e2e)', () => {
   it('devuelve el calendario de un mes con todas las habitaciones', async () => {
     const res = await request(app.getHttpServer())
       .get('/availability/calendar')
+      .set(staff)
       .query({ month: '2099-02' })
       .expect(200);
     const body = res.body as CalendarBody;
@@ -70,7 +75,10 @@ describe('Disponibilidad (e2e)', () => {
   });
 
   it('el calendario sin mes usa el mes actual', () =>
-    request(app.getHttpServer()).get('/availability/calendar').expect(200));
+    request(app.getHttpServer())
+      .get('/availability/calendar')
+      .set(staff)
+      .expect(200));
 
   it.each([
     ['/availability', {}],
@@ -85,6 +93,6 @@ describe('Disponibilidad (e2e)', () => {
     ['/availability/calendar', { month: '2099-13' }],
     ['/availability/calendar', { month: 'diciembre' }],
   ])('responde 400 con la consulta inválida %s %o', (url, query) =>
-    request(app.getHttpServer()).get(url).query(query).expect(400),
+    request(app.getHttpServer()).get(url).set(staff).query(query).expect(400),
   );
 });

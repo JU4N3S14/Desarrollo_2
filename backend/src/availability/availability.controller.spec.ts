@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { AuthGuard } from '../auth/auth.guard';
 import { AvailabilityController } from './availability.controller';
 import { AvailabilityService } from './availability.service';
 
@@ -11,7 +12,10 @@ describe('AvailabilityController', () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [AvailabilityController],
       providers: [{ provide: AvailabilityService, useValue: service }],
-    }).compile();
+    })
+      .overrideGuard(AuthGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
     controller = moduleRef.get(AvailabilityController);
   });
 

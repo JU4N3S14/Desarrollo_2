@@ -134,3 +134,68 @@ export interface Reservation extends ReservationInput {
   createdAt: string;
   updatedAt: string;
 }
+
+/** Sesión del personal del hotel. */
+export enum Role {
+  Admin = 'admin',
+  Receptionist = 'receptionist',
+}
+
+export const ROLE_LABELS: Record<Role, string> = {
+  [Role.Admin]: 'Administrador',
+  [Role.Receptionist]: 'Recepcionista',
+};
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  name: string;
+  role: Role;
+}
+
+export interface LoginResponse {
+  accessToken: string;
+  user: AuthUser;
+}
+
+export const RESERVATION_STATUS_LABELS: Record<ReservationStatus, string> = {
+  [ReservationStatus.Pending]: 'Pendiente',
+  [ReservationStatus.Confirmed]: 'Confirmada',
+  [ReservationStatus.InProgress]: 'En curso',
+  [ReservationStatus.Completed]: 'Finalizada',
+  [ReservationStatus.Cancelled]: 'Cancelada',
+};
+
+/** Panel del administrador. */
+export interface DayOccupancy {
+  date: string;
+  occupied: number;
+  total: number;
+}
+
+export interface RecentReservation {
+  id: number;
+  code: string;
+  guestName: string;
+  roomNumber: string;
+  checkIn: string;
+  checkOut: string;
+  status: ReservationStatus;
+  total: number;
+}
+
+export interface DashboardSummary {
+  date: string;
+  month: string;
+  rooms: { total: number; byStatus: Record<RoomStatus, number> };
+  occupancy: { occupied: number; total: number; rate: number; days: DayOccupancy[] };
+  reservations: {
+    arrivalsToday: number;
+    departuresToday: number;
+    active: number;
+    createdThisMonth: number;
+    cancelledThisMonth: number;
+  };
+  revenue: { month: number; previousMonth: number; cancellationFees: number };
+  recent: RecentReservation[];
+}
