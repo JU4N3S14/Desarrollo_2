@@ -10,6 +10,8 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { Auth } from '../auth/auth.decorators';
+import { Role } from '../auth/role.enum';
 import { CreateRoomDto } from './dto/create-room.dto';
 import { QueryRoomsDto } from './dto/query-rooms.dto';
 import { UpdateRoomStatusDto } from './dto/update-room-status.dto';
@@ -21,6 +23,7 @@ export class RoomsController {
   constructor(private readonly service: RoomsService) {}
 
   @Post()
+  @Auth(Role.ADMIN)
   create(@Body() dto: CreateRoomDto) {
     return this.service.create(dto);
   }
@@ -36,11 +39,13 @@ export class RoomsController {
   }
 
   @Patch(':id')
+  @Auth(Role.ADMIN)
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateRoomDto) {
     return this.service.update(id, dto);
   }
 
   @Patch(':id/status')
+  @Auth(Role.ADMIN)
   updateStatus(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateRoomStatusDto,
@@ -49,6 +54,7 @@ export class RoomsController {
   }
 
   @Delete(':id')
+  @Auth(Role.ADMIN)
   @HttpCode(204)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.service.remove(id);
