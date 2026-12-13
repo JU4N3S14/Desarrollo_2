@@ -135,6 +135,14 @@ export interface Reservation extends ReservationInput {
   updatedAt: string;
 }
 
+/** Versión que corre en el servidor (GET /version). */
+export interface VersionInfo {
+  version: string;
+  commit: string;
+  environment: string;
+  startedAt: string;
+}
+
 /** Sesión del personal del hotel. */
 export enum Role {
   Admin = 'admin',
