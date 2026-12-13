@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { AuthGuard } from '../auth/auth.guard';
 import { RoomTypesController } from './room-types.controller';
 import { RoomTypesService } from './room-types.service';
 
@@ -17,7 +18,10 @@ describe('RoomTypesController', () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [RoomTypesController],
       providers: [{ provide: RoomTypesService, useValue: service }],
-    }).compile();
+    })
+      .overrideGuard(AuthGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
     controller = moduleRef.get(RoomTypesController);
   });
 
