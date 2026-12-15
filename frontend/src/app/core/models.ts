@@ -207,3 +207,42 @@ export interface DashboardSummary {
   revenue: { month: number; previousMonth: number; cancellationFees: number };
   recent: RecentReservation[];
 }
+
+/** Dotación y minibar (RF-05). */
+export enum SupplyCategory {
+  Minibar = 'minibar',
+  Linen = 'linen',
+  Kit = 'kit',
+}
+
+export const SUPPLY_CATEGORY_LABELS: Record<SupplyCategory, string> = {
+  [SupplyCategory.Minibar]: 'Minibar',
+  [SupplyCategory.Linen]: 'Lencería',
+  [SupplyCategory.Kit]: 'Kit de aseo',
+};
+
+export interface SupplyItem {
+  id: number;
+  name: string;
+  category: SupplyCategory;
+  unitPrice: number | null;
+}
+
+export interface RoomStock {
+  id: number;
+  roomId: number;
+  itemId: number;
+  item: SupplyItem;
+  quantity: number;
+  minQuantity: number;
+}
+
+/** Existencia baja: incluye la habitación a la que pertenece. */
+export interface StockAlert extends RoomStock {
+  room: Pick<Room, 'id' | 'number' | 'floor'>;
+}
+
+export interface RoomStockInput {
+  quantity: number;
+  minQuantity?: number;
+}
