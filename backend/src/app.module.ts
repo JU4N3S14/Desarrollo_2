@@ -12,6 +12,7 @@ import { LoggingModule } from './logging/logging.module';
 import { StatusModule } from './status/status.module';
 import { AuthModule } from './auth/auth.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { StockModule } from './stock/stock.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     LoggingModule,
     StatusModule,
     DashboardModule,
+    StockModule,
   ],
   controllers: [AppController],
   providers: [AppService],
