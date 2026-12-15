@@ -1,0 +1,136 @@
+<h1>Dotación y minibar</h1>
+
+@if (message(); as msg) {
+  <p
+    class="alert"
+    [class.error]="msg.kind === 'error'"
+    [class.ok]="msg.kind === 'ok'"
+    role="status"
+  >
+    {{ msg.text }}
+  </p>
+}
+
+<section class="card">
+  <h2>Existencias bajas</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Habitación</th>
+        <th>Artículo</th>
+        <th>Hay</th>
+        <th>Mínimo</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (alert of alerts(); track alert.id) {
+        <tr class="low">
+          <td>{{ alert.room.number }}</td>
+          <td>{{ alert.item.name }}</td>
+          <td>{{ alert.quantity }}</td>
+          <td>{{ alert.minQuantity }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="muted">Nada por reabastecer.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <div class="section-head">
+    <h2>Existencias por habitación</h2>
+    <label class="inline">
+      Habitación
+      <select #roomSelect (change)="selectRoom(roomSelect.value)">
+        <option value="">Selecciona…</option>
+        @for (room of rooms(); track room.id) {
+          <option [value]="room.id">{{ room.number }} · {{ room.roomType.name }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (selectedRoomId()) {
+    <table>
+      <thead>
+        <tr>
+          <th>Artículo</th>
+          <th>Categoría</th>
+          <th>Hay</th>
+          <th>Mínimo</th>
+          <th>Estado</th>
+          <th><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of stock(); track row.id) {
+          <tr [class.low]="isLow(row)">
+            <td>{{ row.item.name }}</td>
+            <td class="muted">{{ categoryLabels[row.item.category] }}</td>
+            <td>{{ row.quantity }}</td>
+            <td>{{ row.minQuantity }}</td>
+            <td>
+              @if (isLow(row)) {
+                <strong class="low-badge">Bajo</strong>
+              } @else {
+                OK
+              }
+            </td>
+            <td class="row-actions">
+              <button type="button" class="btn" (click)="editStock(row)">Editar</button>
+              <span class="restock">
+                <input
+                  #amount
+                  type="number"
+                  min="1"
+                  value="1"
+                  [attr.aria-label]="'Unidades a agregar de ' + row.item.name"
+                />
+                <button type="button" class="btn" (click)="restock(row, amount.value)">
+                  Reabastecer
+                </button>
+              </span>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="muted">Esta habitación aún no tiene artículos asignados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <form class="form-grid" [formGroup]="stockForm" (ngSubmit)="saveStock()">
+      <h3>Asignar o corregir una existencia</h3>
+      <label>
+        Artículo
+        <select formControlName="itemId">
+          <option [ngValue]="null" disabled>Selecciona…</option>
+          @for (item of items(); track item.id) {
+            <option [ngValue]="item.id">{{ item.name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Cantidad
+        <input type="number" formControlName="quantity" min="0" />
+      </label>
+      <label>
+        Mínimo para avisar
+        <input type="number" formControlName="minQuantity" min="0" />
+      </label>
+      <div class="actions">
+        <button type="submit" class="btn primary">Guardar</button>
+        <button type="button" class="btn" (click)="cancelEdit()">Limpiar</button>
+      </div>
+      @if (stockForm.touched && stockForm.invalid) {
+        <p class="field-error">Revisa los campos: artículo, cantidad y mínimo son obligatorios.</p>
+      }
+    </form>
+  } @else {
+    <p class="muted">Elige una habitación para ver y ajustar su dotación.</p>
+  }
+</section>

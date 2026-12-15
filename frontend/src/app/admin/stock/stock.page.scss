@@ -1,0 +1,17 @@
+.low td {
+  font-weight: 600;
+}
+
+.low-badge {
+  color: var(--danger, #b3261e);
+}
+
+.restock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  input {
+    width: 4.5rem;
+  }
+}
