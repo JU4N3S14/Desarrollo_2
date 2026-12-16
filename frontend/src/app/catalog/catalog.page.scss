@@ -3,7 +3,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: max(560px, 88vh);
+  min-height: max(560px, 100svh); // la portada ocupa toda la pantalla
   padding: 7rem 1.25rem 4rem;
   overflow: hidden;
   color: #fff;
