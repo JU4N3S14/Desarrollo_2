@@ -16,7 +16,12 @@
       <a routerLink="/admin/disponibilidad" routerLinkActive="active">Disponibilidad</a>
       <a routerLink="/admin/dotacion" routerLinkActive="active">Dotación</a>
     }
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    <a
+      routerLink="/"
+      fragment="galeria"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
       Habitaciones
     </a>
     @if (isAdmin()) {
