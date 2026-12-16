@@ -10,11 +10,13 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { Auth } from '../auth/auth.decorators';
+import { Auth, CurrentUser  } from '../auth/auth.decorators';
 import { STAFF_ROLES } from '../auth/role.enum';
 import { CreateReservationDto } from './dto/create-reservation.dto';
 import { QueryReservationsDto } from './dto/query-reservations.dto';
+import { ChangeRoomDto } from './dto/change-room.dto';
 import { ReservationsService } from './reservations.service';
+import type { AuthUser } from '../auth/auth.types';
 
 @Controller('reservations')
 export class ReservationsController {
@@ -67,5 +69,19 @@ export class ReservationsController {
   @HttpCode(HttpStatus.OK)
   checkOut(@Param('id', ParseIntPipe) id: number) {
     return this.service.checkOut(id);
+  }
+    /**
+   * POST /reservations/:id/room-change
+   * Pasa al huésped a otra habitación durante la estadía (solo personal).
+   */
+  @Post(':id/room-change')
+  @Auth(...STAFF_ROLES)
+  @HttpCode(HttpStatus.OK)
+  changeRoom(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ChangeRoomDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.changeRoom(id, dto, user.id);
   }
 }
