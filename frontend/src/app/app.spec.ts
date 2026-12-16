@@ -47,7 +47,7 @@ describe('App', () => {
 
   it('el personal ve disponibilidad, su nombre y su rol', async () => {
     const { el, links } = await render(RECEPTIONIST);
-    expect(links()).toEqual(['Disponibilidad', 'Dotación', 'Habitaciones', 'Reservar']);
+    expect(links()).toEqual(['Recepción','Disponibilidad', 'Dotación', 'Habitaciones', 'Reservar']);
     expect(el.querySelector('.session')?.textContent).toContain('Recepción');
     expect(el.querySelector('.session')?.textContent).toContain('Recepcionista');
   });
@@ -56,6 +56,7 @@ describe('App', () => {
     const { links } = await render(ADMIN);
     expect(links()).toEqual([
       'Panel',
+      'Recepción',
       'Disponibilidad',
       'Dotación',
       'Habitaciones',

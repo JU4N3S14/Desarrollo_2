@@ -44,4 +44,12 @@ describe('StockService', () => {
     expect(req.request.body).toEqual({ amount: 5 });
     req.flush({});
   });
+
+    it('carga un consumo a la reserva con POST', () => {
+    service.addConsumption(2, 1, 3).subscribe();
+    const req = http.expectOne({ method: 'POST', url: `${api}/consumptions` });
+    expect(req.request.body).toEqual({ reservationId: 2, itemId: 1, quantity: 3 });
+    req.flush({});
+  });
+
 });

@@ -84,3 +84,6 @@ Primera entrega: catálogo, inventario, pruebas e integración continua.
   - Cuenta de la estadía en JSON (`GET /reservations/:id/bill`) y en PDF
   (`GET /reservations/:id/bill/pdf`), con alojamiento, cambios de habitación y consumos del minibar.
   Es parcial hasta el check-out (#34).
+
+  - Pantalla `/admin/recepcion`: llegadas, huéspedes en la casa y salidas del día, con check-in,
+  check-out, cambio de habitación, consumos del minibar y descarga de la cuenta (#33, #34).
