@@ -40,6 +40,8 @@ Segunda entrega en curso (v0.2.0): disponibilidad, reservas, seguridad, versione
 - **Versiones:** este registro de cambios, numeración semántica y publicación automática de cada
   versión en GitHub Releases (#25).
 
+  - La app está publicada: la API en Render y la web en Vercel (#36).
+
 ### Cambiado
 
 - Solo el administrador puede entrar a `/admin/inventario` y crear, editar o borrar tipos de
@@ -87,3 +89,5 @@ Primera entrega: catálogo, inventario, pruebas e integración continua.
 
   - Pantalla `/admin/recepcion`: llegadas, huéspedes en la casa y salidas del día, con check-in,
   check-out, cambio de habitación, consumos del minibar y descarga de la cuenta (#33, #34).
+
+  - Docker: `docker compose up -d --build --wait` levanta la base de datos, la API y la web (#<n>).
