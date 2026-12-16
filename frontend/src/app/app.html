@@ -27,7 +27,7 @@
     @if (isAdmin()) {
       <a routerLink="/admin/inventario" routerLinkActive="active">Inventario</a>
     }
-    <a routerLink="/" fragment="buscar" class="cta">Reservar</a>
+    <a routerLink="/" fragment="habitaciones" class="cta">Reservar</a>
     @if (user(); as u) {
       <span class="session" [title]="u.email">
         {{ u.name }} <small>{{ roleLabels[u.role] }}</small>

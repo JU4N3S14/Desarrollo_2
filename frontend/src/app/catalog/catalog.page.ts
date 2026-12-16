@@ -190,7 +190,7 @@ export class CatalogPage {
 
   /** "Elegir fechas": sube al buscador y enfoca la fecha de llegada. */
   protected chooseDates(): void {
-    scrollToId('buscar');
+    scrollToId('habitaciones');
     document.querySelector<HTMLInputElement>('#buscar [formcontrolname="checkIn"]')?.focus({
       preventScroll: true,
     });
