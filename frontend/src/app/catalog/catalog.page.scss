@@ -54,35 +54,20 @@
   line-height: 1.6;
 }
 
-// Buscador en forma de píldora
-.search {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.4rem;
+// Botón de la portada
+.hero__cta {
+  padding: 0.95rem 2rem;
+  border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 96%);
+  background: var(--accent);
+  color: var(--primary-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
   box-shadow: 0 20px 50px -20px rgb(0 0 0 / 60%);
-  color: var(--text);
-  text-align: left;
 
-  label {
-    flex: 1;
-    gap: 0;
-    padding: 0.3rem 1rem;
-    border-right: 1px solid var(--border);
-    font-size: 0.6875rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  input {
-    width: 100%;
-    padding: 0.2rem 0;
-    border: 0;
-    background: transparent;
-    font-size: 0.95rem;
+  &:hover {
+    filter: brightness(1.06);
   }
 }
 
@@ -119,6 +104,7 @@
 }
 
 .filters {
+  scroll-margin-top: 4rem;
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -274,18 +260,5 @@
 
   &:hover {
     background: var(--primary-dark);
-  }
-}
-
-@media (max-width: 640px) {
-  .search {
-    flex-direction: column;
-    align-items: stretch;
-    border-radius: 1.25rem;
-
-    label {
-      border-right: 0;
-      border-bottom: 1px solid var(--border);
-    }
   }
 }

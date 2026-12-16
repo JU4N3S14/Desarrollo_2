@@ -174,9 +174,8 @@ export class CatalogPage {
     });
   }
 
-  /** Buscador de la portada: busca y baja hasta los resultados. */
-  protected searchFromHero(): void {
-    this.search();
+  /** Botón de la portada: baja hasta el buscador y las habitaciones. */
+  protected showRooms(): void {
     scrollToId('habitaciones');
   }
 

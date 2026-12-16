@@ -9,21 +9,7 @@
       desde tu ventana y todo lo necesario para descansar de verdad.
     </p>
 
-    <form id="buscar" class="search" [formGroup]="form" (ngSubmit)="searchFromHero()">
-      <label>
-        <span>Llegada</span>
-        <input type="date" formControlName="checkIn" [min]="today" />
-      </label>
-      <label>
-        <span>Salida</span>
-        <input type="date" formControlName="checkOut" [min]="minCheckOut()" />
-      </label>
-      <label>
-        <span>Huéspedes</span>
-        <input type="number" formControlName="guests" min="1" placeholder="2" />
-      </label>
-      <button type="submit" class="search__btn" [disabled]="loading()">Buscar</button>
-    </form>
+    <button type="button" class="hero__cta" (click)="showRooms()">Ver habitaciones</button>
   </div>
 </section>
 
@@ -55,10 +41,28 @@
     </p>
   </header>
 
-  <div class="filters" role="group" aria-label="Filtros del catálogo">
+  <form
+    id="buscar"
+    class="filters"
+    [formGroup]="form"
+    (ngSubmit)="search()"
+    aria-label="Buscar habitaciones"
+  >
+    <label>
+      Llegada
+      <input type="date" formControlName="checkIn" [min]="today" (change)="search()" />
+    </label>
+    <label>
+      Salida
+      <input type="date" formControlName="checkOut" [min]="minCheckOut()" (change)="search()" />
+    </label>
+    <label>
+      Huéspedes
+      <input type="number" formControlName="guests" min="1" placeholder="2" (change)="search()" />
+    </label>
     <label>
       Tipo
-      <select [formControl]="form.controls.roomTypeId" (change)="search()">
+      <select formControlName="roomTypeId" (change)="search()">
         <option [ngValue]="null">Todos</option>
         @for (type of roomTypes(); track type.id) {
           <option [ngValue]="type.id">{{ type.name }}</option>
@@ -67,26 +71,15 @@
     </label>
     <label>
       Precio mín.
-      <input
-        type="number"
-        [formControl]="form.controls.minPrice"
-        min="0"
-        step="10000"
-        (change)="search()"
-      />
+      <input type="number" formControlName="minPrice" min="0" step="10000" (change)="search()" />
     </label>
     <label>
       Precio máx.
-      <input
-        type="number"
-        [formControl]="form.controls.maxPrice"
-        min="0"
-        step="10000"
-        (change)="search()"
-      />
+      <input type="number" formControlName="maxPrice" min="0" step="10000" (change)="search()" />
     </label>
-    <button type="button" class="btn clear" (click)="clear()">Limpiar filtros</button>
-  </div>
+    <button type="submit" class="search__btn" [disabled]="loading()">Buscar</button>
+    <button type="button" class="btn clear" (click)="clear()">Limpiar</button>
+  </form>
 
   @if (error(); as message) {
     <p class="alert error" role="alert">{{ message }}</p>

@@ -103,10 +103,31 @@ describe('CatalogPage', () => {
     await fixture.whenStable();
   };
 
-  it('muestra la portada con el buscador', async () => {
+  it('muestra la portada con el botón para ver las habitaciones', async () => {
     const { el } = await render();
     expect(el.querySelector('.hero h1')?.textContent).toContain('Tu refugio frente al mar');
-    expect(el.querySelectorAll('#buscar input')).toHaveLength(3);
+    expect(el.querySelector('.hero #buscar')).toBeNull();
+    expect(el.querySelector('.hero__cta')?.textContent).toContain('Ver habitaciones');
+  });
+
+  it('el buscador está sobre las habitaciones, con fechas, huéspedes y filtros', async () => {
+    const { el } = await render();
+    const bar = el.querySelector('#habitaciones #buscar')!;
+    expect(bar.querySelectorAll('input')).toHaveLength(5);
+    expect(bar.querySelector('select')).not.toBeNull();
+    expect(bar.compareDocumentPosition(el.querySelector('.grid')!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('"Ver habitaciones" baja hasta la sección de habitaciones', async () => {
+    const { el } = await render();
+    const target = el.querySelector<HTMLElement>('#habitaciones')!;
+    target.scrollIntoView = vi.fn();
+    document.body.appendChild(el);
+    el.querySelector<HTMLButtonElement>('.hero__cta')!.click();
+    expect(target.scrollIntoView).toHaveBeenCalled();
+    el.remove();
   });
 
   it('muestra cada habitación ordenada por número, con piso, precio y amenidades', async () => {
@@ -163,9 +184,9 @@ describe('CatalogPage', () => {
 
     it('por precio máximo y mínimo', async () => {
       const { fixture, el } = await render();
-      await setFilter(fixture, el, 1, '200000'); // máx.
+      await setFilter(fixture, el, 4, '200000'); // máx.
       expect(numbers(el)).toEqual(['Habitación 101', 'Habitación 102']);
-      await setFilter(fixture, el, 0, '190000'); // mín.
+      await setFilter(fixture, el, 3, '190000'); // mín.
       expect(numbers(el)).toEqual([]);
     });
 
@@ -179,15 +200,15 @@ describe('CatalogPage', () => {
 
     it('avisa si el precio mínimo es mayor que el máximo', async () => {
       const { fixture, el } = await render();
-      await setFilter(fixture, el, 0, '300000');
-      await setFilter(fixture, el, 1, '200000');
+      await setFilter(fixture, el, 3, '300000');
+      await setFilter(fixture, el, 4, '200000');
       expect(el.querySelector('[role="alert"]')?.textContent).toContain('precio mínimo');
       expect(numbers(el)).toEqual([]);
     });
 
     it('"Limpiar filtros" vuelve a mostrar todas', async () => {
       const { fixture, el } = await render();
-      await setFilter(fixture, el, 1, '200000');
+      await setFilter(fixture, el, 4, '200000');
       expect(cards(el)).toHaveLength(2);
       el.querySelector<HTMLButtonElement>('.clear')!.click();
       await fixture.whenStable();
