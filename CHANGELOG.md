@@ -10,6 +10,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Corregido
 
+- **Celulares:** el botón Reservar del menú ya no se oculta en pantallas pequeñas (#73).
+
+### Corregido
+
 - **Celulares:** la barra de filtros del catálogo se ordena en dos columnas, las tablas del panel
   se deslizan de lado en vez de salirse de la pantalla y la página de Dotación ya no queda
   pegada a los bordes (#70).

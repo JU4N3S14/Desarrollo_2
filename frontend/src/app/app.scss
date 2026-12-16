@@ -156,11 +156,12 @@ nav {
   // Con sesión iniciada hay más enlaces: pasan a otra línea en vez de salirse.
   .topbar {
     flex-wrap: wrap;
+    justify-content: center;
   }
 
   nav {
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 0.5rem 0.9rem;
     font-size: 0.75rem;
   }
@@ -170,6 +171,6 @@ nav {
   }
 
   nav .cta {
-    display: none;
+    padding: 0.4rem 0.9rem;
   }
 }
