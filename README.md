@@ -47,6 +47,8 @@ npm start
 Un monitor revisa cada 15 minutos que la app publicada responda y avisa si se cae: ver
 [docs/MONITOREO.md](docs/MONITOREO.md).
 
+Cómo se publica la app y cómo volver a la versión anterior: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+
 ### Usuarios de prueba
 
 La migración `CreateUsers` crea dos usuarios para entrar en http://localhost:4200/login:
@@ -62,3 +64,7 @@ de correr las migraciones en cualquier entorno que no sea tu computador.
 ### Notas por sistema
 - **Linux**: con nvm, `nvm install 24 && nvm use 24`. Para Docker, agregar tu usuario al grupo `docker`.
 - **Windows**: instalar Node 24 desde nodejs.org y activar WSL2 para Docker Desktop.
+
+
+### link 
+https://desarrollo-2-phi.vercel.app

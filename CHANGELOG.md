@@ -8,7 +8,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [1.0.0] - 2026-12-16
+
 Segunda entrega en curso (v0.2.0): disponibilidad, reservas, seguridad, versiones y Docker.
+
+
 
 ### Agregado
 
@@ -42,6 +46,7 @@ Segunda entrega en curso (v0.2.0): disponibilidad, reservas, seguridad, versione
 
   - La app está publicada: la API en Render y la web en Vercel (#36).
   - Prueba rápida automática después de cada publicación: API, base de datos, web, rutas y CORS (#37).
+  - Guía para volver a la versión anterior si una publicación sale mal (#38).
 
 ### Cambiado
 
@@ -92,3 +97,11 @@ Primera entrega: catálogo, inventario, pruebas e integración continua.
   check-out, cambio de habitación, consumos del minibar y descarga de la cuenta (#33, #34).
 
   - Docker: `docker compose up -d --build --wait` levanta la base de datos, la API y la web (#<n>).
+
+  [Sin publicar]: https://github.com/JU4N3S14/Desarrollo_2/compare/v1.0.0...HEAD
+  [1.0.0]: https://github.com/JU4N3S14/Desarrollo_2/compare/v0.1.0...v1.0.0
+
+  ## Uso de inteligencia artificial
+
+Usamos Claude (Anthropic) como apoyo para escribir y explicar parte del código, las pruebas y la
+configuración de despliegue. El equipo integró, ejecutó y probó los cambios.
