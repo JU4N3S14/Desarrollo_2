@@ -223,6 +223,15 @@ table {
   }
 }
 
+/* En celulares las tablas se deslizan de lado en vez de salirse de la tarjeta. */
+@media (max-width: 720px) {
+  table:not(.calendar) {
+    display: block;
+    position: relative;
+    overflow-x: auto;
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

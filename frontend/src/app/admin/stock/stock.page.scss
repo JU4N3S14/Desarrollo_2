@@ -1,3 +1,7 @@
+:host {
+  display: block;
+}
+
 .low td {
   font-weight: 600;
 }
@@ -14,4 +18,8 @@
   input {
     width: 4.5rem;
   }
+}
+
+section {
+  margin-bottom: 1.5rem;
 }

@@ -8,6 +8,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Corregido
+
+- **Celulares:** la barra de filtros del catálogo se ordena en dos columnas, las tablas del panel
+  se deslizan de lado en vez de salirse de la pantalla y la página de Dotación ya no queda
+  pegada a los bordes (#70).
+
 ### Agregado
 
 - **Catálogo:** la portada muestra cada habitación (sección "Elige tu habitación") con su foto,
