@@ -174,9 +174,9 @@ export class CatalogPage {
     });
   }
 
-  /** Botón de la portada: baja hasta el buscador y las habitaciones. */
-  protected showRooms(): void {
-    scrollToId('habitaciones');
+  /** Botón de la portada: baja hasta las fotos de las habitaciones. */
+  protected showGallery(): void {
+    scrollToId('galeria');
   }
 
   /** Clic en la foto centrada del carrusel: muestra solo ese tipo. */

@@ -120,9 +120,9 @@ describe('CatalogPage', () => {
     );
   });
 
-  it('"Ver habitaciones" baja hasta la sección de habitaciones', async () => {
+  it('"Ver habitaciones" baja hasta las fotos de las habitaciones', async () => {
     const { el } = await render();
-    const target = el.querySelector<HTMLElement>('#habitaciones')!;
+    const target = el.querySelector<HTMLElement>('#galeria')!;
     target.scrollIntoView = vi.fn();
     document.body.appendChild(el);
     el.querySelector<HTMLButtonElement>('.hero__cta')!.click();
