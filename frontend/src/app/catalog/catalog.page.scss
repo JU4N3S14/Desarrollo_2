@@ -54,35 +54,20 @@
   line-height: 1.6;
 }
 
-// Buscador en forma de píldora
-.search {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.4rem;
+// Botón de la portada
+.hero__cta {
+  padding: 0.95rem 2rem;
+  border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 96%);
+  background: var(--accent);
+  color: var(--primary-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
   box-shadow: 0 20px 50px -20px rgb(0 0 0 / 60%);
-  color: var(--text);
-  text-align: left;
 
-  label {
-    flex: 1;
-    gap: 0;
-    padding: 0.3rem 1rem;
-    border-right: 1px solid var(--border);
-    font-size: 0.6875rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  input {
-    width: 100%;
-    padding: 0.2rem 0;
-    border: 0;
-    background: transparent;
-    font-size: 0.95rem;
+  &:hover {
+    filter: brightness(1.06);
   }
 }
 
@@ -104,16 +89,22 @@
 
 // ---- 2. Galería ----
 .gallery {
-  padding: 4.5rem 0 1rem;
+  padding: 2rem 0 1rem;
+  scroll-margin-top: 1rem;
+
+  .section-title {
+    margin-bottom: 0.5rem;
+  }
 }
 
 // ---- 3. Habitaciones ----
 .rooms {
   padding-top: 3.5rem;
-  scroll-margin-top: 4rem;
+  scroll-margin-top: 0; // la sección empieza arriba: no se cuela la galería anterior
 }
 
 .filters {
+  scroll-margin-top: 4rem;
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -134,7 +125,7 @@
   list-style: none;
 }
 
-.room {
+.unit {
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -200,25 +191,9 @@
   }
 }
 
-.room__desc {
-  margin: 0 0 0.75rem;
-  color: var(--muted);
-  font-size: 0.925rem;
-  line-height: 1.55;
-}
-
 .room__meta {
   margin: 0 0 0.9rem;
   font-size: 0.875rem;
-}
-
-.availability {
-  color: var(--success);
-  font-weight: 600;
-
-  &.none {
-    color: var(--danger);
-  }
 }
 
 .amenities {
@@ -259,14 +234,6 @@
   color: var(--muted);
   line-height: 1.2;
 
-  // "Desde" encima del precio, para que quepa junto al botón.
-  .price__from {
-    display: block;
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
   strong {
     margin-right: 0.2rem;
     color: var(--accent-strong);
@@ -293,23 +260,5 @@
 
   &:hover {
     background: var(--primary-dark);
-  }
-}
-
-.room__total {
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
-}
-
-@media (max-width: 640px) {
-  .search {
-    flex-direction: column;
-    align-items: stretch;
-    border-radius: 1.25rem;
-
-    label {
-      border-right: 0;
-      border-bottom: 1px solid var(--border);
-    }
   }
 }

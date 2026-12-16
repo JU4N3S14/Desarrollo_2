@@ -9,27 +9,13 @@
       desde tu ventana y todo lo necesario para descansar de verdad.
     </p>
 
-    <form id="buscar" class="search" [formGroup]="form" (ngSubmit)="searchFromHero()">
-      <label>
-        <span>Llegada</span>
-        <input type="date" formControlName="checkIn" [min]="today" />
-      </label>
-      <label>
-        <span>Salida</span>
-        <input type="date" formControlName="checkOut" [min]="minCheckOut()" />
-      </label>
-      <label>
-        <span>Huéspedes</span>
-        <input type="number" formControlName="guests" min="1" placeholder="2" />
-      </label>
-      <button type="submit" class="search__btn" [disabled]="loading()">Buscar</button>
-    </form>
+    <button type="button" class="hero__cta" (click)="showGallery()">Ver habitaciones</button>
   </div>
 </section>
 
 <!-- 2. La bahía de fotos -->
 @if (featured().length > 1) {
-  <section class="gallery">
+  <section id="galeria" class="gallery">
     <header class="section-title">
       <h2>Recorre nuestras habitaciones</h2>
       <p>Arrastra o usa las flechas · clic en la foto central para ver ese tipo</p>
@@ -45,13 +31,38 @@
 <!-- 3. Habitaciones -->
 <section id="habitaciones" class="rooms container">
   <header class="section-title">
-    <h2>Habitaciones y suites</h2>
+    <h2>Elige tu habitación</h2>
+    <p>
+      {{ roomCards().length }}
+      {{ roomCards().length === 1 ? 'habitación' : 'habitaciones' }}
+      @if (hasDates()) {
+        libres en tus fechas
+      }
+    </p>
   </header>
 
-  <div class="filters" role="group" aria-label="Filtros del catálogo">
+  <form
+    id="buscar"
+    class="filters"
+    [formGroup]="form"
+    (ngSubmit)="search()"
+    aria-label="Buscar habitaciones"
+  >
+    <label>
+      Llegada
+      <input type="date" formControlName="checkIn" [min]="today" (change)="search()" />
+    </label>
+    <label>
+      Salida
+      <input type="date" formControlName="checkOut" [min]="minCheckOut()" (change)="search()" />
+    </label>
+    <label>
+      Huéspedes
+      <input type="number" formControlName="guests" min="1" placeholder="2" (change)="search()" />
+    </label>
     <label>
       Tipo
-      <select [formControl]="form.controls.roomTypeId" (change)="search()">
+      <select formControlName="roomTypeId" (change)="search()">
         <option [ngValue]="null">Todos</option>
         @for (type of roomTypes(); track type.id) {
           <option [ngValue]="type.id">{{ type.name }}</option>
@@ -60,26 +71,15 @@
     </label>
     <label>
       Precio mín.
-      <input
-        type="number"
-        [formControl]="form.controls.minPrice"
-        min="0"
-        step="10000"
-        (change)="search()"
-      />
+      <input type="number" formControlName="minPrice" min="0" step="10000" (change)="search()" />
     </label>
     <label>
       Precio máx.
-      <input
-        type="number"
-        [formControl]="form.controls.maxPrice"
-        min="0"
-        step="10000"
-        (change)="search()"
-      />
+      <input type="number" formControlName="maxPrice" min="0" step="10000" (change)="search()" />
     </label>
-    <button type="button" class="btn clear" (click)="clear()">Limpiar filtros</button>
-  </div>
+    <button type="submit" class="search__btn" [disabled]="loading()">Buscar</button>
+    <button type="button" class="btn clear" (click)="clear()">Limpiar</button>
+  </form>
 
   @if (error(); as message) {
     <p class="alert error" role="alert">{{ message }}</p>
@@ -88,52 +88,40 @@
   @if (loading()) {
     <p class="muted">Buscando habitaciones…</p>
   } @else {
-    <ul class="grid" aria-label="Resultados del catálogo">
-      @for (item of items(); track item.id) {
-        <li class="room">
+    <ul class="grid" aria-label="Habitaciones del hotel">
+      @for (card of roomCards(); track card.room.id) {
+        <li class="unit">
           <div class="room__media">
             <img
-              [src]="item.images[0] || '/images/rooms/doble.svg'"
-              [alt]="'Habitación ' + item.name"
+              [src]="card.image"
+              [alt]="'Habitación ' + card.room.number + ', ' + card.room.roomType.name"
               loading="lazy"
             />
-            @if (badges().get(item.id); as badge) {
+            @if (badges().get(card.room.roomType.id); as badge) {
               <span class="badge" [attr.data-tone]="badge.tone">{{ badge.text }}</span>
             }
           </div>
-
           <div class="room__body">
-            <h3>{{ item.name }}</h3>
-            @if (item.description) {
-              <p class="room__desc">{{ item.description }}</p>
-            }
+            <h3>Habitación {{ card.room.number }}</h3>
             <p class="room__meta">
-              Hasta {{ item.capacity }} {{ item.capacity === 1 ? 'huésped' : 'huéspedes' }} ·
-              <span class="availability" [class.none]="item.availableRooms === 0">
-                @if (item.availableRooms === 0) {
-                  Sin disponibilidad
-                } @else {
-                  {{ item.availableRooms }}
-                  {{ item.availableRooms === 1 ? 'disponible' : 'disponibles' }}
-                }
-              </span>
+              {{ card.room.roomType.name }} · Piso {{ card.room.floor }} · Hasta
+              {{ card.room.roomType.capacity }}
+              {{ card.room.roomType.capacity === 1 ? 'huésped' : 'huéspedes' }}
             </p>
             <ul class="amenities">
-              @for (amenity of item.amenities; track amenity) {
+              @for (amenity of card.room.roomType.amenities; track amenity) {
                 <li><app-amenity-icon [name]="amenity" />{{ amenity }}</li>
               }
             </ul>
-
             <div class="room__foot">
               <p class="price">
-                <span class="price__from">Desde</span>
                 <strong>{{
-                  item.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0'
+                  card.room.roomType.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0'
                 }}</strong>
                 <span class="price__unit">/noche</span>
               </p>
-              @if (item.nights) {
-                <a class="btn-pill" routerLink="/reservar" [queryParams]="reserveParams(item)">
+              @if (hasDates()) {
+                <a class="btn-pill" routerLink="/reservar" [queryParams]="reserveRoomParams(card)">
                   Reservar
                 </a>
               } @else {
@@ -142,16 +130,10 @@
                 </button>
               }
             </div>
-            @if (total(item); as total) {
-              <p class="room__total">
-                Total {{ item.nights }} {{ item.nights === 1 ? 'noche' : 'noches' }}:
-                <strong>{{ total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
-              </p>
-            }
           </div>
         </li>
       } @empty {
-        <li class="muted">No hay habitaciones que cumplan los filtros.</li>
+        <li class="muted">No hay habitaciones libres con esos filtros.</li>
       }
     </ul>
   }

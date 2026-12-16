@@ -8,6 +8,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Agregado
+
+- **Catálogo:** la portada muestra cada habitación (sección "Elige tu habitación") con su foto,
+  número, piso y tarifa. Respeta los filtros de tipo, precio, huéspedes y fechas; con fechas solo
+  aparecen las libres. El buscador de fechas y huéspedes ahora está sobre las habitaciones, junto a
+  los filtros, y la portada tiene un botón "Ver habitaciones". Al reservar, la habitación elegida llega seleccionada (#68).
+
 ## [1.0.0] - 2026-12-16
 
 Segunda entrega en curso (v0.2.0): disponibilidad, reservas, seguridad, versiones y Docker.
