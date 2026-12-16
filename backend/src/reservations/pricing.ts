@@ -59,3 +59,19 @@ export function calculateReservationTotal(
 
   return Math.round(total);
 }
+
+/**
+ * Diferencia en COP al cambiar de habitación, solo por las noches que
+ * faltan: positiva si la nueva es más cara, negativa si es más barata.
+ */
+export function calculateRoomChangeDifference(
+  currentPricePerNight: number,
+  newPricePerNight: number,
+  changeDate: string,
+  checkOut: string,
+): number {
+  return (
+    calculateReservationTotal(newPricePerNight, changeDate, checkOut) -
+    calculateReservationTotal(currentPricePerNight, changeDate, checkOut)
+  );
+}

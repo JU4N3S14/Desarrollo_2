@@ -75,3 +75,12 @@ Primera entrega: catálogo, inventario, pruebas e integración continua.
 
 [Sin publicar]: https://github.com/JU4N3S14/Desarrollo_2/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/JU4N3S14/Desarrollo_2/releases/tag/v0.1.0
+
+- **Recepción:** consulta de reservas (`GET /reservations`, `GET /reservations/:id`) y registro de
+  llegada y salida (`POST /reservations/:id/check-in` y `/check-out`), solo para el personal (#34).
+- Cambio de habitación durante la estadía (`POST /reservations/:id/room-change`): ajusta el total por
+  las noches que faltan y guarda el historial (#34).
+
+  - Cuenta de la estadía en JSON (`GET /reservations/:id/bill`) y en PDF
+  (`GET /reservations/:id/bill/pdf`), con alojamiento, cambios de habitación y consumos del minibar.
+  Es parcial hasta el check-out (#34).

@@ -12,6 +12,7 @@ import { StockService } from './stock.service';
 import { SupplyItem } from './supply-item.entity';
 import { SupplyItemsController } from './supply-items.controller';
 
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -25,5 +26,6 @@ import { SupplyItemsController } from './supply-items.controller';
   ],
   controllers: [StockController, SupplyItemsController, ConsumptionsController],
   providers: [StockService, ConsumptionsService],
+  exports: [ConsumptionsService],
 })
 export class StockModule {}

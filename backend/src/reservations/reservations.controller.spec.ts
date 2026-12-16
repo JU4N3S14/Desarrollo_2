@@ -5,6 +5,7 @@ import { ParseIntPipe } from '@nestjs/common';
 import { ReservationsController } from './reservations.controller';
 import { ReservationsService } from './reservations.service';
 import { CreateReservationDto } from './dto/create-reservation.dto';
+import { Role } from '../auth/role.enum';
 
 describe('ReservationsController', () => {
   let controller: ReservationsController;
@@ -12,6 +13,7 @@ describe('ReservationsController', () => {
   const mockReservationsService = {
     create: jest.fn(),
     cancel: jest.fn(),
+    changeRoom: jest.fn(),
   };
 
   beforeEach(() => {
@@ -101,6 +103,26 @@ describe('ReservationsController', () => {
       await expect(
         controller.cancel(reservationId),
       ).rejects.toThrow(error);
+    });
+  });
+
+    describe('changeRoom', () => {
+    it('debe enviar al servicio el id del usuario autenticado', async () => {
+      const dto = { roomId: 15, reason: 'Aire acondicionado dañado' };
+      const user = {
+        id: 2,
+        email: 'recepcion@hotelbahia.com',
+        name: 'Recepción',
+        role: Role.RECEPTIONIST,
+      };
+
+      await controller.changeRoom(1, dto, user);
+
+      expect(mockReservationsService.changeRoom).toHaveBeenCalledWith(
+        1,
+        dto,
+        2,
+      );
     });
   });
 

@@ -13,6 +13,7 @@ import { StatusModule } from './status/status.module';
 import { AuthModule } from './auth/auth.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { StockModule } from './stock/stock.module';
+import { BillingModule } from './billing/billing.module';
 
 @Module({
   imports: [
@@ -39,10 +40,11 @@ import { StockModule } from './stock/stock.module';
     ReservationsModule,
     CatalogModule,
     AvailabilityModule,
-    LoggingModule,
+    LoggingModule,  
     StatusModule,
     DashboardModule,
     StockModule,
+    BillingModule,
   ],
   controllers: [AppController],
   providers: [AppService],
