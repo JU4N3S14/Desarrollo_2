@@ -41,6 +41,7 @@ Segunda entrega en curso (v0.2.0): disponibilidad, reservas, seguridad, versione
   versión en GitHub Releases (#25).
 
   - La app está publicada: la API en Render y la web en Vercel (#36).
+  - Prueba rápida automática después de cada publicación: API, base de datos, web, rutas y CORS (#37).
 
 ### Cambiado
 

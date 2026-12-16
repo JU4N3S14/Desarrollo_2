@@ -1,0 +1,43 @@
+name: Prueba rápida
+
+# Comprueba que la app publicada responde bien después de cada publicación:
+# - Web: Vercel avisa a GitHub cuando termina de publicar (deployment_status).
+# - API: con cada cambio del backend en main, espera a que Render publique ese commit.
+# Usa las variables MONITOR_API_URL y MONITOR_WEB_URL (docs/MONITOREO.md).
+on:
+  deployment_status:
+  push:
+    branches: [main]
+    paths: ["backend/**"]
+  workflow_dispatch:
+
+# Si llega otro cambio del backend, deja de esperar el commit anterior.
+concurrency:
+  group: smoke-${{ github.event_name }}-${{ github.event.deployment.environment }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Probar la app publicada
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment.environment, 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      MONITOR_API_URL: ${{ vars.MONITOR_API_URL }}
+      MONITOR_WEB_URL: ${{ vars.MONITOR_WEB_URL }}
+      EXPECTED_COMMIT: ${{ github.event_name == 'push' && github.sha || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prueba rápida
+        run: node .github/scripts/smoke-test.mjs
