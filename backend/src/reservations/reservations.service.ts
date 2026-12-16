@@ -33,8 +33,11 @@ import {
   OCCUPYING_STATUSES,
   ReservationStatus,
 } from './reservation-status.enum';
-import { calculateReservationTotal } from './pricing';
+import { calculateReservationTotal,
+  calculateRoomChangeDifference, } from './pricing';
 import { calculateCancellationFee } from './cancellation';
+import { ChangeRoomDto } from './dto/change-room.dto';
+import { RoomChange } from './room-change.entity';
 
 
 const PG_UNIQUE_VIOLATION = '23505';
@@ -318,6 +321,8 @@ export class ReservationsService implements RoomOccupancy {
     });
   }
 
+  
+
   /**
    * Devuelve los IDs de habitaciones que tienen reservas
    * activas que se cruzan con el periodo solicitado.
@@ -343,6 +348,110 @@ export class ReservationsService implements RoomOccupancy {
       ),
     ];
   }
+
+
+    /**
+   * Pasa al huésped a otra habitación durante la estadía. La anterior queda
+   * en limpieza y el total se ajusta solo por las noches que faltan.
+   */
+  async changeRoom(
+    id: number,
+    dto: ChangeRoomDto,
+    userId: number,
+    now = new Date(),
+  ): Promise<Reservation> {
+    const today = todayIn(HOTEL_TIME_ZONE, now);
+
+    return this.dataSource.transaction(async (manager) => {
+      const reservation = await this.findLocked(manager, id);
+
+      if (reservation.status !== ReservationStatus.IN_PROGRESS) {
+        throw new ConflictException(
+          'Solo se puede cambiar de habitación en una estadía en curso',
+        );
+      }
+
+      if (today >= reservation.checkOut) {
+        throw new UnprocessableEntityException(
+          'No quedan noches por cobrar: corresponde hacer check-out',
+        );
+      }
+
+      if (dto.roomId === reservation.roomId) {
+        throw new UnprocessableEntityException(
+          'El huésped ya está en esa habitación',
+        );
+      }
+
+            const [currentRoom, newRoom] = await this.lockRoomPair(
+        manager,
+        reservation.roomId,
+        dto.roomId,
+      );
+
+      if (newRoom.status !== RoomStatus.AVAILABLE) {
+        throw new UnprocessableEntityException(
+          `La habitación ${newRoom.number} no está lista (estado: ${newRoom.status})`,
+        );
+      }
+
+      if (reservation.guests > newRoom.roomType.capacity) {
+        throw new UnprocessableEntityException(
+          `La habitación admite máximo ${newRoom.roomType.capacity} huéspedes`,
+        );
+      }
+            const reservationRepository = manager.getRepository(Reservation);
+
+      // Otra reserva que necesite la habitación nueva antes de la salida.
+      const overlappingReservation = await reservationRepository
+        .createQueryBuilder('reservation')
+        .where('reservation.roomId = :roomId', { roomId: newRoom.id })
+        .andWhere('reservation.status IN (:...statuses)', {
+          statuses: [...OCCUPYING_STATUSES],
+        })
+        .andWhere('reservation.checkIn < :checkOut', {
+          checkOut: reservation.checkOut,
+        })
+        .andWhere('reservation.checkOut > :today', { today })
+        .getOne();
+
+      if (overlappingReservation) {
+        throw new ConflictException(
+          `La habitación ${newRoom.number} está reservada antes de la salida del huésped`,
+        );
+      }
+            const priceDifference = calculateRoomChangeDifference(
+        currentRoom.roomType.pricePerNight,
+        newRoom.roomType.pricePerNight,
+        today,
+        reservation.checkOut,
+      );
+
+      const roomRepository = manager.getRepository(Room);
+      await roomRepository.update(currentRoom.id, {
+        status: RoomStatus.CLEANING,
+      });
+      await roomRepository.update(newRoom.id, {
+        status: RoomStatus.OCCUPIED,
+      });
+
+      await manager.getRepository(RoomChange).save({
+        reservationId: reservation.id,
+        fromRoomId: currentRoom.id,
+        toRoomId: newRoom.id,
+        changedById: userId,
+        reason: dto.reason.trim(),
+        effectiveDate: today,
+        priceDifference,
+      });
+
+      reservation.roomId = newRoom.id;
+      reservation.total += priceDifference;
+
+      return reservationRepository.save(reservation);
+    });
+  }
+
 
   /**
    * Devuelve las estancias activas que se cruzan con el mes
@@ -448,4 +557,25 @@ export class ReservationsService implements RoomOccupancy {
 
     return room;
   }
+
+    /**
+   * Bloquea dos habitaciones siempre en orden de id, para que dos cambios
+   * cruzados no se queden esperando el uno al otro (deadlock).
+   */
+  private async lockRoomPair(
+    manager: EntityManager,
+    currentRoomId: number,
+    newRoomId: number,
+  ): Promise<[currentRoom: Room, newRoom: Room]> {
+    if (currentRoomId < newRoomId) {
+      const currentRoom = await this.lockRoom(manager, currentRoomId);
+      const newRoom = await this.lockRoom(manager, newRoomId);
+      return [currentRoom, newRoom];
+    }
+
+    const newRoom = await this.lockRoom(manager, newRoomId);
+    const currentRoom = await this.lockRoom(manager, currentRoomId);
+    return [currentRoom, newRoom];
+  }
+  
 }
