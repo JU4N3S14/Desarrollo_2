@@ -1,0 +1,132 @@
+<h1>Recepción</h1>
+
+@if (message(); as msg) {
+  <p
+    class="alert"
+    [class.error]="msg.kind === 'error'"
+    [class.ok]="msg.kind === 'ok'"
+    role="status"
+  >
+    {{ msg.text }}
+  </p>
+}
+
+<section class="card arrivals">
+  <h2>Llegadas ({{ arrivals().length }})</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Huésped</th>
+          <th>Código</th>
+          <th>Habitación</th>
+          <th>Llegada</th>
+          <th>Salida</th>
+          <th><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of arrivals(); track r.id) {
+          <tr>
+            <td>{{ r.guestName }}</td>
+            <td class="muted">{{ r.code }}</td>
+            <td>{{ r.room.number }}</td>
+            <td>
+              {{ r.checkIn }}
+              @if (r.checkIn < today) {
+                <strong class="late">Atrasada</strong>
+              }
+            </td>
+            <td>{{ r.checkOut }}</td>
+            <td class="row-actions">
+              <button type="button" class="btn primary" [disabled]="busy()" (click)="checkIn(r)">
+                Check-in
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="muted">No hay llegadas pendientes.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card guests">
+  <h2>Huéspedes en la casa ({{ guests().length }})</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Huésped</th>
+          <th>Código</th>
+          <th>Habitación</th>
+          <th>Salida</th>
+          <th><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of guests(); track r.id) {
+          <tr [class.selected]="r.id === selected()?.id">
+            <td>{{ r.guestName }}</td>
+            <td class="muted">{{ r.code }}</td>
+            <td>{{ r.room.number }}</td>
+            <td>
+              {{ r.checkOut }}
+              @if (r.checkOut === today) {
+                <strong class="leaving">Sale hoy</strong>
+              } @else if (r.checkOut < today) {
+                <strong class="late">Vencida</strong>
+              }
+            </td>
+            <td class="row-actions">
+              <button type="button" class="btn" (click)="select(r.id)">Gestionar</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="muted">No hay huéspedes en la casa.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+@if (selected(); as reservation) {
+  <app-stay-panel [reservation]="reservation" (done)="notify($event)" (closed)="close()" />
+}
+
+<section class="card departures">
+  <h2>Salidas de hoy ({{ departures().length }})</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Huésped</th>
+          <th>Código</th>
+          <th>Habitación</th>
+          <th><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of departures(); track r.id) {
+          <tr>
+            <td>{{ r.guestName }}</td>
+            <td class="muted">{{ r.code }}</td>
+            <td>{{ r.room.number }}</td>
+            <td class="row-actions">
+              <button type="button" class="btn" (click)="downloadBill(r)">Descargar cuenta</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="muted">Aún no hay salidas registradas hoy.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

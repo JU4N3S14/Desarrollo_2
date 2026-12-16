@@ -246,3 +246,41 @@ export interface RoomStockInput {
   quantity: number;
   minQuantity?: number;
 }
+
+/** Reserva como la ve el personal: con su habitación y las horas de llegada y salida. */
+export interface StaffReservation extends Reservation {
+  room: Pick<Room, 'id' | 'number'>;
+  checkedInAt: string | null;
+  checkedOutAt: string | null;
+}
+
+/** Cuenta de una estadía (GET /reservations/:id/bill). Valores en COP. */
+export interface Bill {
+  reservationId: number;
+  code: string;
+  guestName: string;
+  guestEmail: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  roomNumber: string;
+  isFinal: boolean;
+  lodging: { roomNumber: string; amount: number };
+  roomChanges: {
+    date: string;
+    fromRoom: string;
+    toRoom: string;
+    reason: string;
+    amount: number;
+  }[];
+  consumptions: { name: string; quantity: number; unitPrice: number; amount: number }[];
+  lodgingTotal: number;
+  consumptionsTotal: number;
+  total: number;
+}
+
+/** Aviso que se muestra después de cada operación. */
+export interface Notice {
+  kind: 'ok' | 'error';
+  text: string;
+}

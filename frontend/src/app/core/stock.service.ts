@@ -32,4 +32,14 @@ export class StockService {
       amount,
     });
   }
+
+    /** Carga un consumo del minibar a la cuenta de una estadía en curso. */
+  addConsumption(reservationId: number, itemId: number, quantity: number): Observable<unknown> {
+    return this.http.post(`${environment.apiUrl}/consumptions`, {
+      reservationId,
+      itemId,
+      quantity,
+    });
+  }
+
 }

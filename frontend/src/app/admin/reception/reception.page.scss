@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+section,
+app-stay-panel {
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+/* Queda a la vista aunque se esté usando el panel, más abajo. */
+.alert {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 10;
+
+  @media (max-width: 640px) {
+    top: 8rem;
+  }
+}
+
+.table-scroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+.row-actions {
+  text-align: right;
+}
+
+.selected td {
+  background: var(--accent-soft);
+}
+
+.late {
+  color: var(--danger);
+}
+
+.leaving {
+  color: var(--warning);
+}

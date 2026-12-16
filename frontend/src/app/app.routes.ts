@@ -43,5 +43,13 @@ export const routes: Routes = [
     canActivate: [roleGuard(Role.Admin, Role.Receptionist)],
     loadComponent: () => import('./admin/stock/stock.page').then((m) => m.StockPage),
   },
+
+  {
+    path: 'admin/recepcion',
+    title: 'Recepción · Hotel Bahía',
+    canActivate: [roleGuard(Role.Admin, Role.Receptionist)],
+    loadComponent: () => import('./admin/reception/reception.page').then((m) => m.ReceptionPage),
+  },
+
   { path: '**', redirectTo: '' },
 ];
