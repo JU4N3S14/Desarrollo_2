@@ -5,7 +5,7 @@
 
 .wave {
   // Ajustes: el motor lee falloff, smallest, gap y snap al montar.
-  --wave-card-max: 520px;
+  --wave-card-max: 440px;
   --wave-falloff: 0.76;
   --wave-smallest: 0.55;
   --wave-gap: 2.8;
@@ -17,7 +17,7 @@
   container-type: inline-size; // las tarjetas se dimensionan según el componente
   position: relative;
   overflow: clip;
-  padding: 1.5rem 0 0.5rem;
+  padding: 0.5rem 0 0.5rem;
   background: var(--wave-bg);
   color: var(--wave-ink);
 }
