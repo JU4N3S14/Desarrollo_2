@@ -86,7 +86,7 @@ describe('Reservas y concurrencia (e2e)', () => {
       .post('/rooms')
       .set(admin)
       .send({
-        number: `E${suffix}`,
+        number: `R${suffix}`,
         floor: 9,
         roomTypeId,
       })
