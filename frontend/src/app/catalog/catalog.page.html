@@ -156,3 +156,61 @@
     </ul>
   }
 </section>
+
+<!-- 4. Cada habitación -->
+<section id="elige-habitacion" class="rooms container">
+  <header class="section-title">
+    <h2>Elige tu habitación</h2>
+    <p>
+      {{ roomCards().length }}
+      {{ roomCards().length === 1 ? 'habitación' : 'habitaciones' }}
+      @if (hasDates()) {
+        libres en tus fechas
+      }
+    </p>
+  </header>
+
+  <ul class="grid" aria-label="Habitaciones del hotel">
+    @for (card of roomCards(); track card.room.id) {
+      <li class="unit">
+        <div class="room__media">
+          <img
+            [src]="card.image"
+            [alt]="'Habitación ' + card.room.number + ', ' + card.room.roomType.name"
+            loading="lazy"
+          />
+        </div>
+        <div class="room__body">
+          <h3>Habitación {{ card.room.number }}</h3>
+          <p class="room__meta">
+            {{ card.room.roomType.name }} · Piso {{ card.room.floor }} · Hasta
+            {{ card.room.roomType.capacity }}
+            {{ card.room.roomType.capacity === 1 ? 'huésped' : 'huéspedes' }}
+          </p>
+          <ul class="amenities">
+            @for (amenity of card.room.roomType.amenities; track amenity) {
+              <li><app-amenity-icon [name]="amenity" />{{ amenity }}</li>
+            }
+          </ul>
+          <div class="room__foot">
+            <p class="price">
+              <strong>{{
+                card.room.roomType.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0'
+              }}</strong>
+              <span class="price__unit">/noche</span>
+            </p>
+            @if (hasDates()) {
+              <a class="btn-pill" routerLink="/reservar" [queryParams]="reserveRoomParams(card)">
+                Reservar
+              </a>
+            } @else {
+              <button type="button" class="btn-pill" (click)="chooseDates()">Elegir fechas</button>
+            }
+          </div>
+        </div>
+      </li>
+    } @empty {
+      <li class="muted">No hay habitaciones libres con esos filtros.</li>
+    }
+  </ul>
+</section>

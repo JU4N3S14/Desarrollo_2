@@ -80,6 +80,14 @@ describe('parseReservationQuery', () => {
     expect(parse({ ...valid, ...override })).toBe(INVALID_SEARCH);
   });
 
+  it('lee la habitación elegida en el catálogo', () => {
+    expect(parse({ ...valid, roomId: '22' })).toMatchObject({ roomId: 22 });
+  });
+
+  it.each(['abc', '0', '1.5'])('rechaza una habitación inválida: %s', (roomId) => {
+    expect(parse({ ...valid, roomId })).toBe(INVALID_SEARCH);
+  });
+
   it('rechaza una llegada en el pasado', () => {
     expect(parse({ ...valid, checkIn: '2000-01-01' })).toContain('ya pasó');
   });
@@ -124,6 +132,20 @@ describe('ReservationPage', () => {
     el.querySelector<HTMLFormElement>('form')!.dispatchEvent(new Event('submit'));
     await harness.fixture.whenStable();
   }
+
+  it('deja seleccionada la habitación elegida en el catálogo', async () => {
+    const { el } = await open(`${QUERY}&roomId=22`);
+    const select = el.querySelector<HTMLSelectElement>('[formcontrolname="roomId"]')!;
+    expect(select.selectedOptions[0].textContent).toContain('202');
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('avisa y elige otra si la habitación elegida ya no está libre', async () => {
+    const { el } = await open(`${QUERY}&roomId=99`);
+    const select = el.querySelector<HTMLSelectElement>('[formcontrolname="roomId"]')!;
+    expect(select.selectedOptions[0].textContent).toContain('201');
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('ya no está libre');
+  });
 
   it('consulta las habitaciones libres del tipo con las fechas y huéspedes', async () => {
     await open();

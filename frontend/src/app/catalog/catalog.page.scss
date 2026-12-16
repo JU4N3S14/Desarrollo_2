@@ -134,7 +134,8 @@
   list-style: none;
 }
 
-.room {
+.room,
+.unit {
   display: flex;
   flex-direction: column;
   overflow: hidden;

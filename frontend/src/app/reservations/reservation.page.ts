@@ -16,6 +16,8 @@ export interface ReservationSearch {
   checkIn: string;
   checkOut: string;
   guests: number;
+  /** Habitación que el cliente eligió en el catálogo (opcional). */
+  roomId?: number;
 }
 
 export const INVALID_SEARCH =
@@ -48,7 +50,12 @@ export function parseReservationQuery(params: ParamMap, today: string): Reservat
   if (checkOut <= checkIn) {
     return 'La fecha de salida debe ser posterior a la de llegada.';
   }
-  return { roomTypeId, checkIn, checkOut, guests };
+  const rawRoomId = params.get('roomId');
+  const roomId = rawRoomId ? Number(rawRoomId) : undefined;
+  if (roomId !== undefined && (!Number.isInteger(roomId) || roomId < 1)) return INVALID_SEARCH;
+  return roomId
+    ? { roomTypeId, checkIn, checkOut, guests, roomId }
+    : { roomTypeId, checkIn, checkOut, guests };
 }
 
 /** Correo con usuario, dominio y extensión (como lo exige el backend). */
@@ -178,14 +185,21 @@ export class ReservationPage {
         this.rooms.set(rooms);
         if (rooms[0]) this.roomType.set(rooms[0].roomType);
         this.loading.set(false);
-        const selected = this.form.controls.roomId.value;
-        if (!rooms.some((room) => room.id === selected)) {
+        const selected = this.form.controls.roomId.value ?? search.roomId;
+        const chosenIsFree = rooms.some((room) => room.id === selected);
+        if (!chosenIsFree) {
           this.form.controls.roomId.setValue(rooms[0]?.id ?? null);
+        } else {
+          this.form.controls.roomId.setValue(selected ?? null);
         }
+        const lostChoice = search.roomId !== undefined && !chosenIsFree && rooms.length > 0;
         this.error.set(
           rooms.length === 0
             ? 'Ya no quedan habitaciones de este tipo para esas fechas y huéspedes.'
-            : (notice ?? null),
+            : (notice ??
+                (lostChoice
+                  ? 'La habitación que elegiste ya no está libre en esas fechas. Elige otra de la lista.'
+                  : null)),
         );
       },
       error: (err: unknown) => {

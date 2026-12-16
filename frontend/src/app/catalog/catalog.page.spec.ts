@@ -2,9 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { AvailabilityService } from '../core/availability.service';
 import { CatalogService } from '../core/catalog.service';
 import { InventoryService } from '../core/inventory.service';
-import { CatalogItem } from '../core/models';
+import { CatalogItem, Room, RoomStatus } from '../core/models';
 import { CatalogPage } from './catalog.page';
 
 const doble: CatalogItem = {
@@ -19,21 +20,34 @@ const doble: CatalogItem = {
   nights: 3,
 };
 
+const habitacion = (id: number, number: string, status = RoomStatus.Available): Room => ({
+  id,
+  number,
+  floor: 1,
+  status,
+  roomTypeId: doble.id,
+  roomType: doble,
+});
+
 const sinFechas = (item: CatalogItem): CatalogItem => ({ ...item, nights: null });
 
 describe('CatalogPage', () => {
   const catalog = { search: vi.fn() };
-  const inventory = { listRoomTypes: vi.fn() };
+  const inventory = { listRoomTypes: vi.fn(), listRooms: vi.fn() };
+  const availability = { findFree: vi.fn() };
 
   beforeEach(() => {
     catalog.search.mockReset().mockReturnValue(of([doble]));
     inventory.listRoomTypes.mockReset().mockReturnValue(of([doble]));
+    inventory.listRooms.mockReset().mockReturnValue(of([]));
+    availability.findFree.mockReset().mockReturnValue(of({ rooms: [] }));
     TestBed.configureTestingModule({
       imports: [CatalogPage],
       providers: [
         provideRouter([]),
         { provide: CatalogService, useValue: catalog },
         { provide: InventoryService, useValue: inventory },
+        { provide: AvailabilityService, useValue: availability },
       ],
     });
   });
@@ -192,6 +206,85 @@ describe('CatalogPage', () => {
     it('no se muestra con menos de dos fotos', async () => {
       const { el } = await render();
       expect(el.querySelector('app-wave-carousel')).toBeNull();
+    });
+  });
+  describe('habitaciones', () => {
+    const cards = (el: HTMLElement) => [...el.querySelectorAll('#elige-habitacion .unit')];
+
+    it('muestra cada habitación con su número, piso y precio, ordenadas por número', async () => {
+      inventory.listRooms.mockReturnValue(of([habitacion(2, '102'), habitacion(1, '101')]));
+      const { el } = await render();
+      const list = cards(el);
+      expect(list.map((c) => c.querySelector('h3')?.textContent?.trim())).toEqual([
+        'Habitación 101',
+        'Habitación 102',
+      ]);
+      expect(list[0].textContent).toContain('Piso 1');
+      expect(list[0].textContent).toMatch(/260[.,]000/);
+      expect(list[0].querySelector('.btn-pill')?.textContent).toContain('Elegir fechas');
+    });
+
+    it('no muestra las habitaciones en mantenimiento', async () => {
+      inventory.listRooms.mockReturnValue(
+        of([habitacion(1, '101'), habitacion(2, '102', RoomStatus.Maintenance)]),
+      );
+      const { el } = await render();
+      expect(cards(el)).toHaveLength(1);
+    });
+
+    it('con fechas muestra solo las libres y enlaza a la reserva con esa habitación', async () => {
+      inventory.listRooms.mockReturnValue(of([habitacion(1, '101'), habitacion(2, '102')]));
+      availability.findFree.mockReturnValue(of({ rooms: [{ id: 2 }] }));
+      const { fixture, el } = await render();
+      type(el, '#buscar [formcontrolname="checkIn"]', '2099-01-10');
+      type(el, '#buscar [formcontrolname="checkOut"]', '2099-01-13');
+      el.querySelector<HTMLFormElement>('#buscar')!.dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+
+      expect(availability.findFree).toHaveBeenCalledWith({
+        checkIn: '2099-01-10',
+        checkOut: '2099-01-13',
+      });
+      const list = cards(el);
+      expect(list).toHaveLength(1);
+      const link = list[0].querySelector<HTMLAnchorElement>('a.btn-pill')!;
+      const url = TestBed.inject(Router).parseUrl(link.getAttribute('href')!);
+      expect(url.queryParams).toMatchObject({
+        roomId: '2',
+        roomTypeId: '2',
+        checkIn: '2099-01-10',
+        checkOut: '2099-01-13',
+      });
+    });
+
+    it('respeta el precio máximo y los huéspedes', async () => {
+      const suite = { ...doble, id: 3, name: 'Suite', capacity: 4, pricePerNight: 450000 };
+      inventory.listRooms.mockReturnValue(
+        of([habitacion(1, '101'), { ...habitacion(2, '301'), roomTypeId: 3, roomType: suite }]),
+      );
+      const { fixture, el } = await render();
+      expect(cards(el)).toHaveLength(2);
+
+      const maxPrice = el.querySelectorAll<HTMLInputElement>('.filters input')[1];
+      maxPrice.value = '300000';
+      maxPrice.dispatchEvent(new Event('input'));
+      maxPrice.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+      expect(cards(el)).toHaveLength(1);
+
+      type(el, '#buscar [formcontrolname="guests"]', '3');
+      el.querySelector<HTMLFormElement>('#buscar')!.dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+      expect(cards(el)).toHaveLength(0);
+    });
+
+    it('rota las fotos entre las habitaciones del mismo tipo', async () => {
+      const conFotos = { ...doble, images: ['/a.webp', '/b.webp'] };
+      const room = (id: number, n: string): Room => ({ ...habitacion(id, n), roomType: conFotos });
+      inventory.listRooms.mockReturnValue(of([room(1, '101'), room(2, '102'), room(3, '103')]));
+      const { el } = await render();
+      const srcs = cards(el).map((c) => c.querySelector('img')!.getAttribute('src'));
+      expect(srcs).toEqual(['/a.webp', '/b.webp', '/a.webp']);
     });
   });
 });
