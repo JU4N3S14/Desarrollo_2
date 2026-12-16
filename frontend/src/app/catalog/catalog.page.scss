@@ -100,7 +100,7 @@
 // ---- 3. Habitaciones ----
 .rooms {
   padding-top: 3.5rem;
-  scroll-margin-top: 4rem;
+  scroll-margin-top: 0; // la sección empieza arriba: no se cuela la galería anterior
 }
 
 .filters {
