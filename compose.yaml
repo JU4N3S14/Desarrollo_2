@@ -17,5 +17,40 @@ services:
       timeout: 3s
       retries: 10
 
+  backend:
+    build: ./backend
+    container_name: hotel-bahia-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      # Dentro de Docker, la base se llama "db" y usa su puerto interno.
+      DB_HOST: db
+      DB_PORT: 5432
+      # En un contenedor los registros van a la consola: docker compose logs backend
+      LOG_FILE: ""
+      # La web de Docker siempre queda en este puerto.
+      CORS_ORIGIN: http://localhost:4200
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+  frontend:
+    build: ./frontend
+    container_name: hotel-bahia-web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "4200:80"
+
 volumes:
   pgdata:

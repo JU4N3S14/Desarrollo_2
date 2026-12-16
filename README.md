@@ -4,12 +4,20 @@
 - Git, Docker (en Windows, Docker Desktop) y Node 24 LTS.
 - En Windows, usar **Git Bash** (viene con Git for Windows) para todos los comandos. (git bash es la terminal de git, El visual Studio la puede abrir)
 
+### Todo con un solo comando
+```bash
+cp .env.example .env   # solo la primera vez
+docker compose up -d --build --wait
+```
+Para apagarlo: `docker compose down`. Los datos se conservan.
+
+
 ### Pasos
 ```bash
 git clone https://github.com/JU4N3S14/Desarrollo_2.git
 cd Desarrollo_2
 cp .env.example .env
-docker compose up -d --wait
+docker compose up -d --wait db
 
 cd backend
 npm ci
