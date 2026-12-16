@@ -4,5 +4,5 @@
  */
 export const environment = {
   production: true,
-  apiUrl: 'https://hotel-bahia-api-xns6.onrender.com/',
+  apiUrl: 'https://hotel-bahia-api-xns6.onrender.com',
 };
