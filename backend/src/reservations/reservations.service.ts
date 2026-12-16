@@ -5,8 +5,14 @@ import {
   Injectable,
   NotFoundException,
   UnprocessableEntityException,
+  
 } from '@nestjs/common';
-import { DataSource, QueryFailedError } from 'typeorm';
+import { DataSource, 
+  QueryFailedError,
+  EntityManager,
+  FindOptionsWhere,
+}
+  from 'typeorm';
 import { randomBytes } from 'node:crypto';
 
 import { Room } from '../rooms/room.entity';
@@ -17,10 +23,11 @@ import {
 } from '../catalog/catalog.service';
 import {
   type OccupiedRange,
-  type RoomOccupancy,
+  type RoomOccupancy, 
 } from '../catalog/room-occupancy';
 
 import { CreateReservationDto } from './dto/create-reservation.dto';
+import { QueryReservationsDto } from './dto/query-reservations.dto';
 import { Reservation } from './reservation.entity';
 import {
   OCCUPYING_STATUSES,
@@ -28,6 +35,7 @@ import {
 } from './reservation-status.enum';
 import { calculateReservationTotal } from './pricing';
 import { calculateCancellationFee } from './cancellation';
+
 
 const PG_UNIQUE_VIOLATION = '23505';
 
@@ -208,6 +216,108 @@ export class ReservationsService implements RoomOccupancy {
     });
   }
 
+    /** Lista las reservas para recepción, con filtros opcionales. */
+  findAll(query: QueryReservationsDto = {}): Promise<Reservation[]> {
+    const where: FindOptionsWhere<Reservation> = {};
+    if (query.status) where.status = query.status;
+    if (query.arrivalDate) where.checkIn = query.arrivalDate;
+    if (query.departureDate) where.checkOut = query.departureDate;
+    if (query.code) where.code = query.code.trim().toUpperCase();
+
+    return this.dataSource.getRepository(Reservation).find({
+      where,
+      relations: { room: true },
+      order: { checkIn: 'ASC', id: 'ASC' },
+    });
+  }
+
+  async findOne(id: number): Promise<Reservation> {
+    const reservation = await this.dataSource
+      .getRepository(Reservation)
+      .findOne({ where: { id }, relations: { room: true } });
+
+    if (!reservation) {
+      throw new NotFoundException(`La reserva ${id} no existe`);
+    }
+
+    return reservation;
+  }
+
+  /**
+   * Registra la llegada del huésped: la reserva pasa a "en curso" y la
+   * habitación a "ocupada". Solo desde el día de llegada y mientras dure
+   * la estadía, y con la habitación lista (disponible).
+   */
+  async checkIn(id: number, now = new Date()): Promise<Reservation> {
+    const today = todayIn(HOTEL_TIME_ZONE, now);
+
+    return this.dataSource.transaction(async (manager) => {
+      const reservation = await this.findLocked(manager, id);
+
+      if (reservation.status !== ReservationStatus.CONFIRMED) {
+        throw new ConflictException(
+          'Solo se puede hacer check-in a una reserva confirmada',
+        );
+      }
+
+      if (today < reservation.checkIn) {
+        throw new UnprocessableEntityException(
+          `La llegada es el ${reservation.checkIn}: todavía no se puede hacer check-in`,
+        );
+      }
+
+      if (today >= reservation.checkOut) {
+        throw new UnprocessableEntityException(
+          'La fecha de salida ya pasó: no se puede hacer check-in',
+        );
+      }
+
+      const room = await this.lockRoom(manager, reservation.roomId);
+
+      if (room.status !== RoomStatus.AVAILABLE) {
+        throw new UnprocessableEntityException(
+          `La habitación ${room.number} no está lista (estado: ${room.status})`,
+        );
+      }
+
+      await manager
+        .getRepository(Room)
+        .update(room.id, { status: RoomStatus.OCCUPIED });
+
+      reservation.status = ReservationStatus.IN_PROGRESS;
+      reservation.checkedInAt = now;
+
+      return manager.getRepository(Reservation).save(reservation);
+    });
+  }
+
+  /**
+   * Registra la salida: la reserva pasa a "finalizada" y la habitación a
+   * "en limpieza". Se cobran las noches reservadas aunque salga antes.
+   */
+  async checkOut(id: number, now = new Date()): Promise<Reservation> {
+    return this.dataSource.transaction(async (manager) => {
+      const reservation = await this.findLocked(manager, id);
+
+      if (reservation.status !== ReservationStatus.IN_PROGRESS) {
+        throw new ConflictException(
+          'Solo se puede hacer check-out a una estadía en curso',
+        );
+      }
+
+      const room = await this.lockRoom(manager, reservation.roomId);
+
+      await manager
+        .getRepository(Room)
+        .update(room.id, { status: RoomStatus.CLEANING });
+
+      reservation.status = ReservationStatus.COMPLETED;
+      reservation.checkedOutAt = now;
+
+      return manager.getRepository(Reservation).save(reservation);
+    });
+  }
+
   /**
    * Devuelve los IDs de habitaciones que tienen reservas
    * activas que se cruzan con el periodo solicitado.
@@ -296,5 +406,46 @@ export class ReservationsService implements RoomOccupancy {
 
   private generateReservationCode(): string {
     return `HB-${randomBytes(4).toString('hex').toUpperCase()}`;
+  }
+
+    /** Bloquea la reserva hasta el final de la transacción y la carga. */
+  private async findLocked(
+    manager: EntityManager,
+    id: number,
+  ): Promise<Reservation> {
+    await manager.query(
+      'SELECT id FROM reservations WHERE id = $1 FOR UPDATE',
+      [id],
+    );
+
+    const reservation = await manager
+      .getRepository(Reservation)
+      .findOne({ where: { id } });
+
+    if (!reservation) {
+      throw new NotFoundException(`La reserva ${id} no existe`);
+    }
+
+    return reservation;
+  }
+
+  /** Bloquea la fila de la habitación y la carga con su estado actual. */
+  private async lockRoom(
+    manager: EntityManager,
+    roomId: number,
+  ): Promise<Room> {
+    await manager.query('SELECT id FROM rooms WHERE id = $1 FOR UPDATE', [
+      roomId,
+    ]);
+
+    const room = await manager
+      .getRepository(Room)
+      .findOne({ where: { id: roomId } });
+
+    if (!room) {
+      throw new NotFoundException(`La habitación ${roomId} no existe`);
+    }
+
+    return room;
   }
 }
