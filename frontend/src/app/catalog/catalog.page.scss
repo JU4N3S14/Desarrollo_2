@@ -134,7 +134,6 @@
   list-style: none;
 }
 
-.room,
 .unit {
   display: flex;
   flex-direction: column;
@@ -201,25 +200,9 @@
   }
 }
 
-.room__desc {
-  margin: 0 0 0.75rem;
-  color: var(--muted);
-  font-size: 0.925rem;
-  line-height: 1.55;
-}
-
 .room__meta {
   margin: 0 0 0.9rem;
   font-size: 0.875rem;
-}
-
-.availability {
-  color: var(--success);
-  font-weight: 600;
-
-  &.none {
-    color: var(--danger);
-  }
 }
 
 .amenities {
@@ -260,14 +243,6 @@
   color: var(--muted);
   line-height: 1.2;
 
-  // "Desde" encima del precio, para que quepa junto al botón.
-  .price__from {
-    display: block;
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
   strong {
     margin-right: 0.2rem;
     color: var(--accent-strong);
@@ -295,11 +270,6 @@
   &:hover {
     background: var(--primary-dark);
   }
-}
-
-.room__total {
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
 }
 
 @media (max-width: 640px) {

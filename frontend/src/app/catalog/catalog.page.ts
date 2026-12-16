@@ -3,11 +3,10 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { apiErrorMessage } from '../core/api-error';
-import { CatalogService } from '../core/catalog.service';
 import { AvailabilityService } from '../core/availability.service';
 import { addDays, toIsoDate } from '../core/dates';
 import { InventoryService } from '../core/inventory.service';
-import { CatalogFilters, CatalogItem, Room, RoomStatus, RoomType } from '../core/models';
+import { CatalogFilters, Room, RoomStatus, RoomType } from '../core/models';
 import { AmenityIcon } from '../shared/amenity-icon/amenity-icon';
 import { WaveCarousel } from '../shared/wave-carousel/wave-carousel';
 
@@ -41,7 +40,7 @@ export function pickRoomImages(rooms: Room[]): RoomCard[] {
 
 /**
  * Portada pública (RF-01): presentación del hotel con buscador, carrusel de
- * fotos y catálogo de tipos de habitación con filtros.
+ * fotos y las habitaciones del hotel, con filtros por tipo, precio, huéspedes y fechas.
  */
 @Component({
   selector: 'app-catalog-page',
@@ -50,13 +49,11 @@ export function pickRoomImages(rooms: Room[]): RoomCard[] {
   styleUrl: './catalog.page.scss',
 })
 export class CatalogPage {
-  private readonly catalog = inject(CatalogService);
   private readonly inventory = inject(InventoryService);
   private readonly availability = inject(AvailabilityService);
 
   protected readonly today = toIsoDate(new Date());
   protected readonly roomTypes = signal<RoomType[]>([]);
-  protected readonly items = signal<CatalogItem[]>([]);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -66,6 +63,8 @@ export class CatalogPage {
   private readonly applied = signal<CatalogFilters>({});
   /** Habitaciones libres en las fechas buscadas, o null si no se pidieron fechas. */
   private readonly freeRoomIds = signal<Set<number> | null>(null);
+  /** Número de la última búsqueda, para ignorar respuestas viejas. */
+  private lastSearch = 0;
 
   /** Si la última búsqueda incluyó fechas. */
   protected readonly hasDates = computed(
@@ -120,14 +119,20 @@ export class CatalogPage {
       next: (types) => this.roomTypes.set(types),
       error: () => this.roomTypes.set([]),
     });
+    this.loading.set(true);
     this.inventory.listRooms().subscribe({
-      next: (rooms) =>
+      next: (rooms) => {
         this.allRooms.set(
           [...rooms].sort((a, b) => a.number.localeCompare(b.number, 'es', { numeric: true })),
-        ),
-      error: () => this.allRooms.set([]),
+        );
+        this.loading.set(false);
+      },
+      error: (err: unknown) => {
+        this.allRooms.set([]);
+        this.error.set(apiErrorMessage(err));
+        this.loading.set(false);
+      },
     });
-    this.search();
   }
 
   /** Fecha mínima de salida: un día después de la llegada (o de hoy). */
@@ -137,33 +142,35 @@ export class CatalogPage {
 
   protected search(): void {
     const filters = this.filters();
-    this.loading.set(true);
+    const id = ++this.lastSearch;
     this.error.set(null);
     this.applied.set(filters);
-    this.loadFreeRooms(filters);
-    this.catalog.search(filters).subscribe({
-      next: (items) => {
-        this.items.set(items);
-        this.loading.set(false);
-      },
-      error: (err: unknown) => {
-        this.items.set([]);
-        this.error.set(apiErrorMessage(err));
-        this.loading.set(false);
-      },
-    });
-  }
 
-  /** Con fechas, pide cuáles habitaciones están libres; sin fechas, se muestran todas. */
-  private loadFreeRooms(filters: CatalogFilters): void {
-    const { checkIn, checkOut } = filters;
+    const { minPrice, maxPrice, checkIn, checkOut } = filters;
+    if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+      this.freeRoomIds.set(new Set());
+      this.error.set('El precio mínimo no puede ser mayor que el máximo');
+      return;
+    }
     if (!checkIn || !checkOut) {
       this.freeRoomIds.set(null);
       return;
     }
+
+    // Con fechas, el backend dice cuáles habitaciones están libres.
+    this.loading.set(true);
     this.availability.findFree({ checkIn, checkOut }).subscribe({
-      next: ({ rooms }) => this.freeRoomIds.set(new Set(rooms.map((room) => room.id))),
-      error: () => this.freeRoomIds.set(new Set()),
+      next: ({ rooms }) => {
+        if (id !== this.lastSearch) return;
+        this.freeRoomIds.set(new Set(rooms.map((room) => room.id)));
+        this.loading.set(false);
+      },
+      error: (err: unknown) => {
+        if (id !== this.lastSearch) return;
+        this.freeRoomIds.set(new Set());
+        this.error.set(apiErrorMessage(err));
+        this.loading.set(false);
+      },
     });
   }
 
@@ -195,20 +202,10 @@ export class CatalogPage {
     this.search();
   }
 
-  protected total(item: CatalogItem): number | null {
-    return item.nights ? item.nights * item.pricePerNight : null;
-  }
-
   /** Parámetros para reservar una habitación concreta. */
   protected reserveRoomParams({ room }: RoomCard) {
     const { checkIn, checkOut, guests } = this.applied();
     return { roomTypeId: room.roomTypeId, roomId: room.id, checkIn, checkOut, guests };
-  }
-
-  /** Parámetros para la pantalla de reserva (módulo de Reservas). */
-  protected reserveParams(item: CatalogItem) {
-    const v = this.form.getRawValue();
-    return { roomTypeId: item.id, checkIn: v.checkIn, checkOut: v.checkOut, guests: v.guests };
   }
 
   private filters(): CatalogFilters {

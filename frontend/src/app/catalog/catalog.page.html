@@ -45,7 +45,14 @@
 <!-- 3. Habitaciones -->
 <section id="habitaciones" class="rooms container">
   <header class="section-title">
-    <h2>Habitaciones y suites</h2>
+    <h2>Elige tu habitación</h2>
+    <p>
+      {{ roomCards().length }}
+      {{ roomCards().length === 1 ? 'habitación' : 'habitaciones' }}
+      @if (hasDates()) {
+        libres en tus fechas
+      }
+    </p>
   </header>
 
   <div class="filters" role="group" aria-label="Filtros del catálogo">
@@ -88,52 +95,40 @@
   @if (loading()) {
     <p class="muted">Buscando habitaciones…</p>
   } @else {
-    <ul class="grid" aria-label="Resultados del catálogo">
-      @for (item of items(); track item.id) {
-        <li class="room">
+    <ul class="grid" aria-label="Habitaciones del hotel">
+      @for (card of roomCards(); track card.room.id) {
+        <li class="unit">
           <div class="room__media">
             <img
-              [src]="item.images[0] || '/images/rooms/doble.svg'"
-              [alt]="'Habitación ' + item.name"
+              [src]="card.image"
+              [alt]="'Habitación ' + card.room.number + ', ' + card.room.roomType.name"
               loading="lazy"
             />
-            @if (badges().get(item.id); as badge) {
+            @if (badges().get(card.room.roomType.id); as badge) {
               <span class="badge" [attr.data-tone]="badge.tone">{{ badge.text }}</span>
             }
           </div>
-
           <div class="room__body">
-            <h3>{{ item.name }}</h3>
-            @if (item.description) {
-              <p class="room__desc">{{ item.description }}</p>
-            }
+            <h3>Habitación {{ card.room.number }}</h3>
             <p class="room__meta">
-              Hasta {{ item.capacity }} {{ item.capacity === 1 ? 'huésped' : 'huéspedes' }} ·
-              <span class="availability" [class.none]="item.availableRooms === 0">
-                @if (item.availableRooms === 0) {
-                  Sin disponibilidad
-                } @else {
-                  {{ item.availableRooms }}
-                  {{ item.availableRooms === 1 ? 'disponible' : 'disponibles' }}
-                }
-              </span>
+              {{ card.room.roomType.name }} · Piso {{ card.room.floor }} · Hasta
+              {{ card.room.roomType.capacity }}
+              {{ card.room.roomType.capacity === 1 ? 'huésped' : 'huéspedes' }}
             </p>
             <ul class="amenities">
-              @for (amenity of item.amenities; track amenity) {
+              @for (amenity of card.room.roomType.amenities; track amenity) {
                 <li><app-amenity-icon [name]="amenity" />{{ amenity }}</li>
               }
             </ul>
-
             <div class="room__foot">
               <p class="price">
-                <span class="price__from">Desde</span>
                 <strong>{{
-                  item.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0'
+                  card.room.roomType.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0'
                 }}</strong>
                 <span class="price__unit">/noche</span>
               </p>
-              @if (item.nights) {
-                <a class="btn-pill" routerLink="/reservar" [queryParams]="reserveParams(item)">
+              @if (hasDates()) {
+                <a class="btn-pill" routerLink="/reservar" [queryParams]="reserveRoomParams(card)">
                   Reservar
                 </a>
               } @else {
@@ -142,75 +137,11 @@
                 </button>
               }
             </div>
-            @if (total(item); as total) {
-              <p class="room__total">
-                Total {{ item.nights }} {{ item.nights === 1 ? 'noche' : 'noches' }}:
-                <strong>{{ total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>
-              </p>
-            }
           </div>
         </li>
       } @empty {
-        <li class="muted">No hay habitaciones que cumplan los filtros.</li>
+        <li class="muted">No hay habitaciones libres con esos filtros.</li>
       }
     </ul>
   }
-</section>
-
-<!-- 4. Cada habitación -->
-<section id="elige-habitacion" class="rooms container">
-  <header class="section-title">
-    <h2>Elige tu habitación</h2>
-    <p>
-      {{ roomCards().length }}
-      {{ roomCards().length === 1 ? 'habitación' : 'habitaciones' }}
-      @if (hasDates()) {
-        libres en tus fechas
-      }
-    </p>
-  </header>
-
-  <ul class="grid" aria-label="Habitaciones del hotel">
-    @for (card of roomCards(); track card.room.id) {
-      <li class="unit">
-        <div class="room__media">
-          <img
-            [src]="card.image"
-            [alt]="'Habitación ' + card.room.number + ', ' + card.room.roomType.name"
-            loading="lazy"
-          />
-        </div>
-        <div class="room__body">
-          <h3>Habitación {{ card.room.number }}</h3>
-          <p class="room__meta">
-            {{ card.room.roomType.name }} · Piso {{ card.room.floor }} · Hasta
-            {{ card.room.roomType.capacity }}
-            {{ card.room.roomType.capacity === 1 ? 'huésped' : 'huéspedes' }}
-          </p>
-          <ul class="amenities">
-            @for (amenity of card.room.roomType.amenities; track amenity) {
-              <li><app-amenity-icon [name]="amenity" />{{ amenity }}</li>
-            }
-          </ul>
-          <div class="room__foot">
-            <p class="price">
-              <strong>{{
-                card.room.roomType.pricePerNight | currency: 'COP' : 'symbol-narrow' : '1.0-0'
-              }}</strong>
-              <span class="price__unit">/noche</span>
-            </p>
-            @if (hasDates()) {
-              <a class="btn-pill" routerLink="/reservar" [queryParams]="reserveRoomParams(card)">
-                Reservar
-              </a>
-            } @else {
-              <button type="button" class="btn-pill" (click)="chooseDates()">Elegir fechas</button>
-            }
-          </div>
-        </div>
-      </li>
-    } @empty {
-      <li class="muted">No hay habitaciones libres con esos filtros.</li>
-    }
-  </ul>
 </section>
