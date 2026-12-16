@@ -85,6 +85,7 @@ h2 {
 }
 
 .calendar-scroll {
+  position: relative; // sin esto, los textos ocultos de la tabla ensanchan toda la página
   overflow-x: auto;
 }
 
